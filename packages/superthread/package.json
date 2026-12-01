@@ -1,6 +1,6 @@
 {
   "name": "@mauricekleine/superthread",
-  "version": "2.16.1",
+  "version": "2.16.2",
   "private": true,
   "type": "module",
   "exports": {

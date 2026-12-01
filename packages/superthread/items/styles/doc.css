@@ -691,16 +691,18 @@ body {
 }
 .sec > ol:not([class]) > li {
   counter-increment: sec-ol;
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  column-gap: 8px;
+  position: relative;
+  padding-left: 36px;
 }
 .sec > ol:not([class]) > li::before {
   content: counter(sec-ol, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 2px;
   font-family: var(--font-mono);
   font-size: var(--text-instrument);
+  line-height: 20px;
   color: var(--muted-foreground);
-  padding-top: 1px;
 }
 .sec > :is(p, ul, ol):not([class]) :is(strong, b) {
   font-weight: 500;
@@ -717,10 +719,17 @@ body {
   color: var(--muted-foreground);
   text-wrap: pretty;
 }
+.sec > blockquote:not([class]) p + p {
+  margin-top: 12px;
+}
+.sec > :not(.sec-head):not(.kicker) + .sec-line {
+  margin-top: 32px;
+  margin-bottom: 16px;
+}
 .sec
   > :is(p:not([class]), ul:not([class]), ol:not([class]), blockquote:not([class]), table, .tbl-wrap)
   + :is(p:not([class]), ul:not([class]), ol:not([class]), blockquote:not([class]), table, .tbl-wrap) {
-  margin-top: 20px;
+  margin-top: 24px;
 }
 
 /* stat row: ruled cells, a figure and what it counts */
@@ -789,6 +798,7 @@ body {
   font-weight: 400;
   font-size: var(--text-instrument);
   text-align: left;
+  white-space: nowrap;
   padding: 10px 24px 10px 0;
   border-bottom: 1px solid var(--rule);
   vertical-align: bottom;
@@ -798,6 +808,7 @@ body {
 .tbl-prose td,
 .sec table td {
   padding: 14px 24px 14px 0;
+  min-width: 88px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
   text-wrap: pretty;
@@ -1029,21 +1040,23 @@ body {
 }
 .rules li {
   counter-increment: rule;
+  position: relative;
   font-family: var(--font-serif);
   font-size: var(--text-read);
   line-height: var(--text-read--line-height);
-  padding: 14px 0 16px;
+  padding: 14px 0 16px 40px;
   border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: 40px 1fr;
   text-wrap: pretty;
 }
 .rules li::before {
   content: counter(rule, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 17px;
   font-family: var(--font-mono);
   font-size: var(--text-instrument);
+  line-height: 20px;
   color: var(--muted-foreground);
-  padding-top: 3px;
 }
 
 /* rows: plain lines for a list of things, each ending in how it stands as a plain word */
@@ -1087,9 +1100,8 @@ body {
 }
 .sources li {
   counter-increment: src;
-  display: grid;
-  grid-template-columns: 40px 1fr;
-  padding: 8px 0;
+  position: relative;
+  padding: 8px 0 8px 40px;
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 20px;
@@ -1098,6 +1110,9 @@ body {
 }
 .sources li::before {
   content: "[" counter(src) "]";
+  position: absolute;
+  left: 0;
+  top: 8px;
 }
 .sources a {
   color: var(--foreground);
@@ -1764,6 +1779,9 @@ mark.doc-hl.is-flash {
     padding-left: 16px;
     border-left: 1px solid var(--border);
   }
+  .tbl td,
+  .tbl-prose td,
+  .sec table td,
   .tbl-prose td:first-child,
   .sec table:not(.tbl) td:first-child {
     min-width: 0;
