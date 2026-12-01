@@ -14,7 +14,7 @@ test("parsePlate parses planes, grid, cutout, and positive specs cleanly", () =>
     shelf: 0.56,
     cutout: true,
     breath: "vivid",
-    pitch: 3.5,
+    pitch: 4,
   });
   expect(parsePlate("grid cols=8 rows=5 seed=19 breath=balanced")).toEqual({
     kind: "grid",
@@ -26,7 +26,7 @@ test("parsePlate parses planes, grid, cutout, and positive specs cleanly", () =>
     shelf: 0.56,
     cutout: true,
     breath: "balanced",
-    pitch: 3.5,
+    pitch: 4,
   });
   expect(parsePlate("planes still")).toMatchObject({ breath: "off", cutout: true });
   expect(parsePlate("planes cutout=0")).toMatchObject({ cutout: false });

@@ -8,7 +8,7 @@ description: "Create Superthread editorial artwork and tonal plates: generate be
 Superthread separates **the press** (constant across every surface) from **the print** (distinct per piece):
 
 - **Woven editorial prints (`scripts/weave.ts` and `scripts/art.ts`):** bespoke subject artwork pressed through an orthogonal **0°/90° warp-and-weft woven textile halftone** on warm linen stock (`#F6F0E3`) anchored to Superthread key ink (`#16181D`), with curated 4-ink mineral palettes so every artifact carries its own silhouette and colour temperature while reading unmistakably as one family.
-- **Two-ink proof halftone plates (`@mk/plate` and `scripts/plate.ts`):** 3.5 CSS px cosine halftone (45° key and 15° plum in light; calm white dots with drifting `vivid` light breath and 15° dark plum in dark) for live animated site openers, chapter strips, portraits, and video loops.
+- **Live woven plates (`@mk/plate` and `scripts/plate.ts`):** 4 CSS px orthogonal 0°/90° interlocked warp-and-weft woven halftone (key and plum threads interlocked in light; calm white dots with drifting `vivid` light breath and dark plum in dark) for live animated site openers, flush-right chapter breaks, portraits, and video loops.
 
 ## Art direction for bespoke prints
 
