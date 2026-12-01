@@ -125,7 +125,7 @@ if (import.meta.main) {
   if (!subject || !out || flags.has("help")) {
     console.error(
       [
-        "Usage: GEMINI_API_KEY=... bun scripts/art.ts --subject \"<concept>\" --out <cover.webp> [--palette plum-amber] [--aspect 16:9] [--width 1440] [--height 810] [--pitch 5.0] [--seed 17] [--raw-out raw.png] [--model imagen-4.0-generate-001]",
+        "Usage: GEMINI_API_KEY=... bun scripts/art.ts --subject \"<concept>\" --out <cover.webp> [--palette plum-amber] [--aspect 16:9] [--width 1440] [--height 810] [--pitch 5.0] [--seed 17] [--raw-out raw.png] [--model gemini-2.5-flash-image]",
         `Palettes: ${Object.keys(PALETTES).join(", ")}`,
       ].join("\n")
     );
@@ -141,9 +141,30 @@ if (import.meta.main) {
   const paletteArg = args.get("palette") ?? "plum-amber";
   const paletteDesc = PALETTES[paletteArg] ?? paletteArg;
   const aspect = args.get("aspect") ?? "16:9";
-  const model = args.get("model") ?? "imagen-4.0-generate-001";
-  const width = args.has("width") ? Number(args.get("width")) : 1440;
-  const height = args.has("height") ? Number(args.get("height")) : 810;
+  const model = args.get("model") ?? "gemini-2.5-flash-image";
+
+  const [aw, ah] = aspect.split(":").map(Number);
+  const ratio = Number.isFinite(aw) && Number.isFinite(ah) && aw > 0 && ah > 0 ? aw / ah : 16 / 9;
+  const explicitW = args.has("width") ? Number(args.get("width")) : undefined;
+  const explicitH = args.has("height") ? Number(args.get("height")) : undefined;
+  let width: number;
+  let height: number;
+  if (explicitW !== undefined && explicitH !== undefined) {
+    width = explicitW;
+    height = explicitH;
+  } else if (explicitW !== undefined) {
+    width = explicitW;
+    height = Math.max(2, Math.round(width / ratio));
+  } else if (explicitH !== undefined) {
+    height = explicitH;
+    width = Math.max(2, Math.round(height * ratio));
+  } else if (ratio >= 1) {
+    width = 1440;
+    height = Math.max(2, Math.round(width / ratio));
+  } else {
+    height = 1440;
+    width = Math.max(2, Math.round(height * ratio));
+  }
   const pitch = args.has("pitch") ? Number(args.get("pitch")) : 5.0;
   const seed = args.has("seed") ? Number(args.get("seed")) : 17;
   const quality = args.has("quality") ? Number(args.get("quality")) : 86;

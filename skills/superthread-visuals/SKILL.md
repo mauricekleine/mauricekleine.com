@@ -50,7 +50,7 @@ Key flags:
 - `--seed`: deterministic paper-tooth grain seed.
 - `--width`, `--height`: target dimensions (center-cropped cleanly with Lanczos scaling).
 - `--quality`: WebP quality (default `86`).
-- `--model` (`art.ts`): Gemini image model (default `imagen-4.0-generate-001`; also supports `gemini-2.5-flash-image` / `generateContent` image models).
+- `--model` (`art.ts`): Gemini image model (default `gemini-2.5-flash-image`; also supports other `:generateContent` or `imagen-*` models when enabled).
 - `--raw-out` (`art.ts`): optionally keep the unscreened painting alongside the pressed print.
 
 Place the pressed print inside any `@mk/doc` opener using `<img class="opener-art" src="data:image/webp;base64,..." alt="" />` inside `.opener-plate`, `.opener-poster-media`, or `.opener-banner-media`.

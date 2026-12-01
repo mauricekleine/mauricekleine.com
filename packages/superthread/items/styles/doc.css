@@ -1742,11 +1742,11 @@ mark.doc-hl.is-flash {
   .opener-flip .opener-plate {
     order: 0;
     border-right: 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 0;
   }
   .opener-flip .opener-copy {
     padding: 36px var(--edge) 32px;
-    border-bottom: 0;
+    border-bottom: 1px solid var(--border);
   }
   .opener-poster-media {
     height: clamp(200px, 34svh, 280px);
