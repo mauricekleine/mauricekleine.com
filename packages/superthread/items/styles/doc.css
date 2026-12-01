@@ -508,7 +508,6 @@ body {
   line-height: var(--text-lede--line-height);
   max-width: 36em;
   margin-top: 56px;
-  padding-left: var(--gut);
   text-wrap: pretty;
 }
 
@@ -609,7 +608,6 @@ body {
   color: var(--first);
   padding-top: 44px;
   margin-bottom: 16px;
-  padding-left: var(--gut);
 }
 .sec,
 .claim,
@@ -624,8 +622,15 @@ body {
   color: var(--muted-foreground);
   margin-bottom: 32px;
   max-width: 36em;
-  padding-left: var(--gut);
   text-wrap: pretty;
+}
+.with-rail .lede,
+.with-rail .sec-head,
+.with-rail .sec-line,
+.with-rail .closing,
+.sec:has(> .sec-ref) .sec-head,
+.sec:has(> .sec-ref) .sec-line {
+  padding-left: var(--gut);
 }
 .kicker {
   display: block;
@@ -639,6 +644,83 @@ body {
 }
 .inset {
   margin-left: var(--gut);
+}
+
+/* plain semantic prose and lists inside a section */
+.sec > p:not([class]) {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
+  max-width: 36em;
+  text-wrap: pretty;
+}
+.sec > h4:not([class]) {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: var(--text-subtitle);
+  line-height: var(--text-subtitle--line-height);
+  color: var(--first);
+  margin: 28px 0 10px;
+}
+.sec > ul:not([class]),
+.sec > ol:not([class]) {
+  max-width: 44em;
+  display: grid;
+  gap: 12px;
+  font-family: var(--font-sans);
+  font-size: var(--text-summary);
+  line-height: var(--text-summary--line-height);
+  color: var(--foreground);
+  text-wrap: pretty;
+}
+.sec > ul:not([class]) > li {
+  position: relative;
+  padding-left: 18px;
+}
+.sec > ul:not([class]) > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 5px;
+  height: 5px;
+  background: var(--muted-foreground);
+}
+.sec > ol:not([class]) {
+  counter-reset: sec-ol;
+}
+.sec > ol:not([class]) > li {
+  counter-increment: sec-ol;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 8px;
+}
+.sec > ol:not([class]) > li::before {
+  content: counter(sec-ol, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: var(--text-instrument);
+  color: var(--muted-foreground);
+  padding-top: 1px;
+}
+.sec > :is(p, ul, ol):not([class]) :is(strong, b) {
+  font-weight: 500;
+  color: var(--first);
+}
+.sec > blockquote:not([class]) {
+  max-width: 42em;
+  padding-left: 16px;
+  border-left: 2px solid var(--border);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+.sec
+  > :is(p:not([class]), ul:not([class]), ol:not([class]), blockquote:not([class]), table, .tbl-wrap)
+  + :is(p:not([class]), ul:not([class]), ol:not([class]), blockquote:not([class]), table, .tbl-wrap) {
+  margin-top: 20px;
 }
 
 /* stat row: ruled cells, a figure and what it counts */
@@ -693,13 +775,17 @@ body {
   margin-left: -16px;
   width: calc(100% + 16px);
 }
-.tbl {
+.tbl,
+.tbl-prose,
+.sec table {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--text-ui);
   line-height: var(--text-ui--line-height);
 }
-.tbl th {
+.tbl th,
+.tbl-prose th,
+.sec table th {
   font-weight: 400;
   font-size: var(--text-instrument);
   text-align: left;
@@ -708,29 +794,37 @@ body {
   vertical-align: bottom;
   color: var(--muted-foreground);
 }
-.tbl td {
+.tbl td,
+.tbl-prose td,
+.sec table td {
   padding: 14px 24px 14px 0;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
   text-wrap: pretty;
 }
-.tbl td:first-child {
+.tbl:not(.tbl-prose) td:first-child {
   font-family: var(--font-mono);
   font-size: var(--text-instrument);
   white-space: nowrap;
 }
-.tbl.tbl-prose td:first-child {
+.tbl-prose td:first-child,
+.sec table:not(.tbl) td:first-child {
   font-family: var(--font-sans);
   font-size: var(--text-ui);
   font-weight: 500;
   white-space: normal;
+  min-width: 140px;
 }
-.tbl .num {
+.tbl .num,
+.tbl-prose .num,
+.sec table .num {
   font-family: var(--font-mono);
   text-align: right;
   white-space: nowrap;
 }
-.tbl .muted {
+.tbl .muted,
+.tbl-prose .muted,
+.sec table .muted {
   color: var(--muted-foreground);
 }
 
@@ -1050,7 +1144,6 @@ body {
   line-height: var(--text-lede--line-height);
   color: var(--muted-foreground);
   margin: 96px 0 128px;
-  padding-left: var(--gut);
   text-wrap: pretty;
 }
 
@@ -1058,6 +1151,7 @@ body {
 .dark .opener-lede,
 .dark .lede,
 .dark .sec-line,
+.dark .sec > p:not([class]),
 .dark .claim-body p,
 .dark .decisions p,
 .dark .rules li,
@@ -1669,6 +1763,14 @@ mark.doc-hl.is-flash {
   .stat:nth-child(even) {
     padding-left: 16px;
     border-left: 1px solid var(--border);
+  }
+  .tbl-prose td:first-child,
+  .sec table:not(.tbl) td:first-child {
+    min-width: 0;
+  }
+  .sec > table:not(.tbl-stack) {
+    display: block;
+    overflow-x: auto;
   }
   .tbl-stack thead {
     display: none;
