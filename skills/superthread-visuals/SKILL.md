@@ -1,6 +1,6 @@
 ---
 name: superthread-visuals
-description: "Create Superthread editorial artwork and tonal plates: generate bespoke surrealist-cosmic illustrations with GEMINI_API_KEY, press any image through the 0/90-degree woven textile halftone screen (scripts/weave.ts and scripts/art.ts), or render 3.5 px two-ink proof halftone stills, MP4 loops, and live @mk/plate canvases. Use whenever a Maurice-branded artifact, opener, essay, deck, video, or site needs framed imagery or tonal plates."
+description: "Create Superthread editorial artwork and tonal plates: generate bespoke surrealist-cosmic illustrations with GEMINI_API_KEY, press any image through the 0/90-degree woven textile halftone screen (scripts/weave.ts and scripts/art.ts), or render 4 px 0/90-degree woven halftone stills, MP4 loops, and live @mk/plate canvases. Use whenever a Maurice-branded artifact, opener, essay, deck, video, or site needs framed imagery or tonal plates."
 ---
 
 # Superthread visuals
@@ -55,11 +55,11 @@ Key flags:
 
 Place the pressed print inside any `@mk/doc` opener using `<img class="opener-art" src="data:image/webp;base64,..." alt="" />` inside `.opener-plate`, `.opener-poster-media`, or `.opener-banner-media`.
 
-## Proof halftone plates (`@mk/plate` and `scripts/plate.ts`)
+## Live woven plates (`@mk/plate` and `scripts/plate.ts`)
 
 Use `@mk/plate` for live animated site openers, quiet secondary chapter breaks, monochrome portraits, and looping video plates:
 
-- **Screen angles:** key ink at `45°` and plum house ink at `15°` on a **3.5 CSS px** pitch.
+- **Screen weave:** orthogonal **0°/90°** interlocked warp-and-weft threads (key at `0°`, plum shifted half-period at `90°`) on a **4 CSS px** pitch.
 - **Square, hairline frames:** `0px` corners and uniform `1px solid var(--border)` hairlines. No plum vertical divider and no corner rectangle stamped on the image.
 - **Light and dark:** light mode prints `#16181d` key and `#aa337a` plum on `#ffffff` stock with a drifting `vivid` light breath; dark mode prints `#e7e7e7` white dots illuminated upward on `#16181d` key with `#c074a1` plum.
 - **Motion discipline:** live plates pause offscreen and in hidden tabs, and hold frame zero under `prefers-reduced-motion: reduce` and in print. Text, numbers, data, and code stay flat beside the plate, never printed over dots.
@@ -80,10 +80,10 @@ Use `@mk/plate` for live animated site openers, quiet secondary chapter breaks, 
 | `flip` | both | off | Mirror composition horizontally |
 | `breath=<level>` | both | `vivid` | Light breath strength: `vivid`, `balanced`, `gentle`, or `off` |
 | `still` | both | off | Alias for `breath=off` |
-| `pitch=2..8` | both | `3.5` | CSS dot pitch in pixels |
+| `pitch=2..8` | both | `4` | CSS dot pitch in pixels |
 
 ```sh
-# Render proof halftone stills or MP4 loops
+# Render woven halftone stills or MP4 loops
 bun scripts/plate.ts --src ./portrait.png --mode light --width 800 --height 800 --dpr 2 --out portrait-light.png
 bun scripts/plate.ts --src ./portrait.png --mode dark --width 1920 --height 1080 --breath vivid --duration 8 --fps 30 --out video-plate.mp4
 ```

@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
-import { buildPlateGrid, drawPlateGeometry, paintProofPlate, parsePlate } from "../items/lib/plate-core.ts";
+import {
+  PLATE_ANGLES,
+  PLATE_PITCH,
+  buildPlateGrid,
+  drawPlateGeometry,
+  paintProofPlate,
+  parsePlate,
+} from "../items/lib/plate-core.ts";
 import { mountDocNotes } from "../items/lib/doc-notes.ts";
 import { Window } from "happy-dom";
 
@@ -61,8 +68,8 @@ test("drawPlateGeometry skips the negative-space cutout rectangle when cutout=0"
 test("paintProofPlate brightens dark mode with light breath, opens light mode, and renders positive photos in dark mode", () => {
   const w = 24;
   const h = 24;
-  const gridK = buildPlateGrid(w, h, 1, 45, 3.5);
-  const gridP = buildPlateGrid(w, h, 1, 15, 3.5);
+  const gridK = buildPlateGrid(w, h, 1, PLATE_ANGLES.key, PLATE_PITCH);
+  const gridP = buildPlateGrid(w, h, 1, PLATE_ANGLES.plum, PLATE_PITCH);
   const darkLum = new Float32Array(w * h).fill(0.15);
   const brightLum = new Float32Array(w * h).fill(0.85);
   const sat = new Float32Array(w * h).fill(0.1);

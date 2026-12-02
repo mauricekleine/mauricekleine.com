@@ -1,4 +1,4 @@
-// Standalone 3.5 px two-ink proof halftone plate renderer (PNG stills and MP4 light-breath loops).
+// Standalone 4 px orthogonal 0/90 deg woven two-ink halftone plate renderer (PNG stills and MP4 light-breath loops).
 // Matches packages/superthread/items/lib/plate-core.ts exactly, using Bun and ffmpeg with no npm dependencies.
 //
 // Usage:
@@ -49,8 +49,8 @@ export type PlateInks = {
 };
 
 const TAU = Math.PI * 2;
-export const PLATE_PITCH = 3.5;
-export const PLATE_ANGLES = { key: 45, plum: 15 } as const;
+export const PLATE_PITCH = 4;
+export const PLATE_ANGLES = { key: 0, plum: 90 } as const;
 
 export const BREATH: Record<BreathStrength, { lum: number; plum: number; sec: number }> = {
   off: { lum: 0, plum: 0, sec: 12 },
@@ -150,13 +150,31 @@ export function parsePlate(line: string): PlateSpec {
   };
 }
 
-/** Precompute cosine halftone dot thresholds for one screen angle. */
+/** Precompute woven orthogonal (0/90 deg) or angled halftone dot thresholds for one screen pass. */
 export function buildPlateGrid(w: number, h: number, dpr: number, angleDeg: number, pitchCss = PLATE_PITCH) {
-  const a = (angleDeg * Math.PI) / 180;
   const freq = TAU / (pitchCss * dpr);
+  const grid = new Float32Array(w * h);
+  if (angleDeg === 0 || angleDeg === 90) {
+    const shift = angleDeg === 90 ? Math.PI : 0;
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      const v = y * freq + shift;
+      const cosV = Math.cos(v);
+      const sinV2 = Math.sin(v * 0.5);
+      const weft = cosV > 0 ? Math.pow(cosV, 4) * 0.065 : 0;
+      for (let x = 0; x < w; x++) {
+        const u = x * freq + shift;
+        const cosU = Math.cos(u);
+        const warp = cosU > 0 ? Math.pow(cosU, 4) * 0.065 : 0;
+        const alt = 0.08 * Math.sin(u * 0.5) * sinV2;
+        grid[row + x] = clamp(0.5 + 0.25 * (cosU + cosV) + alt + warp + weft, 0.03, 0.97);
+      }
+    }
+    return grid;
+  }
+  const a = (angleDeg * Math.PI) / 180;
   const cosA = Math.cos(a) * freq;
   const sinA = Math.sin(a) * freq;
-  const grid = new Float32Array(w * h);
   for (let y = 0; y < h; y++) {
     const row = y * w;
     const ySin = y * sinA;
@@ -362,7 +380,7 @@ export function sampleImage(srcPath: string, w: number, h: number): { lumMap: Fl
   return { lumMap, satMap };
 }
 
-/** Print one 3.5 px two-ink proof halftone frame (key 45 deg + plum 15 deg) with optional light breath. */
+/** Print one 4 px woven two-ink halftone frame (key 0 deg + plum 90 deg) with optional light breath. */
 export function paintProofPlate(
   lumMap: Float32Array,
   satMap: Float32Array,
@@ -555,7 +573,7 @@ export function encodeRgbPng(rgb: Uint8Array, width: number, height: number): Bu
 
 function usage(): string {
   return [
-    "Render a 3.5 px two-ink Superthread proof halftone still (.png) or light-breath loop (.mp4).",
+    "Render a 4 px woven two-ink Superthread halftone still (.png) or light-breath loop (.mp4).",
     "",
     "Usage:",
     "  bun scripts/plate.ts --out <file.png|file.mp4> [options]",
@@ -569,7 +587,7 @@ function usage(): string {
     "  --width <px>            CSS width in pixels (default: 1200)",
     "  --height <px>           CSS height in pixels (default: 630)",
     "  --dpr <ratio>           Device pixel ratio multiplier (default: 1)",
-    "  --pitch <px>            CSS dot pitch in pixels (default: 3.5)",
+    "  --pitch <px>            CSS dot pitch in pixels (default: 4)",
     "  --breath <strength>     vivid | balanced | gentle | off (default: from spec, else vivid)",
     "  --still                 Shortcut for --breath off",
     "  --positive              Map bright tones to white dots in dark mode (default for --src)",
