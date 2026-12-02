@@ -32,8 +32,8 @@ type PlateInks = {
 };
 
 const TAU = Math.PI * 2;
-export const PLATE_PITCH = 3.5;
-export const PLATE_ANGLES = { key: 45, plum: 15 } as const;
+export const PLATE_PITCH = 4;
+export const PLATE_ANGLES = { key: 0, plum: 90 } as const;
 
 const BREATH: Record<BreathStrength, { lum: number; plum: number; sec: number }> = {
   off: { lum: 0, plum: 0, sec: 12 },
@@ -137,13 +137,31 @@ function readPlateInks(style: CSSStyleDeclaration, probe: CanvasRenderingContext
   };
 }
 
-/** Precompute cosine halftone dot thresholds for one screen angle. */
+/** Precompute woven orthogonal (0/90 deg) or angled halftone dot thresholds for one screen pass. */
 export function buildPlateGrid(w: number, h: number, dpr: number, angleDeg: number, pitchCss = PLATE_PITCH) {
-  const a = (angleDeg * Math.PI) / 180;
   const freq = TAU / (pitchCss * dpr);
+  const grid = new Float32Array(w * h);
+  if (angleDeg === 0 || angleDeg === 90) {
+    const shift = angleDeg === 90 ? Math.PI : 0;
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      const v = y * freq + shift;
+      const cosV = Math.cos(v);
+      const sinV2 = Math.sin(v * 0.5);
+      const weft = cosV > 0 ? Math.pow(cosV, 4) * 0.065 : 0;
+      for (let x = 0; x < w; x++) {
+        const u = x * freq + shift;
+        const cosU = Math.cos(u);
+        const warp = cosU > 0 ? Math.pow(cosU, 4) * 0.065 : 0;
+        const alt = 0.08 * Math.sin(u * 0.5) * sinV2;
+        grid[row + x] = clamp(0.5 + 0.25 * (cosU + cosV) + alt + warp + weft, 0.03, 0.97);
+      }
+    }
+    return grid;
+  }
+  const a = (angleDeg * Math.PI) / 180;
   const cosA = Math.cos(a) * freq;
   const sinA = Math.sin(a) * freq;
-  const grid = new Float32Array(w * h);
   for (let y = 0; y < h; y++) {
     const row = y * w;
     const ySin = y * sinA;
