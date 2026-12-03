@@ -1,0 +1,3 @@
+runtime = "node-26"
+build = "bun run build"
+start = "apps/web/src/wolkie-server.ts"
