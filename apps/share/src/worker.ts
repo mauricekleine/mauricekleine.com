@@ -28,6 +28,7 @@ type Upload = {
   updated: string;
   // Set on the share pointer at commit; the client never chooses it.
   expiresAt?: number;
+  pinEpoch?: string;
 };
 type FilePut = { key: string; uploadKey: string; path: string; size: number };
 type Attempt = { failures: number[]; locked: number };
@@ -209,10 +210,22 @@ async function verify(key: string, token: string, prefix: string) {
   const bytes = Uint8Array.from(signature.match(/../g)!, (n) => parseInt(n, 16));
   return crypto.subtle.verify("HMAC", await hmac(key), bytes, encoder.encode(payload));
 }
-// Sessions and PIN forms bind to the share's credential, not its snapshot: a re-share
-// with the same salt and PIN hash keeps viewers unlocked, and a new salt or PIN signs them out.
-async function credential(share: Upload) {
-  return hex(await digest(`${share.salt}:${share.pinHash}`)).slice(0, 32);
+// Sessions and PIN forms bind to the share's PIN epoch, not its snapshot. A commit
+// carries the epoch forward only from a live PIN snapshot with the same salt and PIN
+// hash; anything else (a new PIN, a public snapshot in between, delete or expiry)
+// starts a fresh one, so no earlier cookie or open PIN form comes back. Shares
+// committed before epochs existed bind to their version, as their cookies do.
+function pinEpoch(share: Upload) {
+  return share.pinEpoch ?? share.version;
+}
+function nextPinEpoch(upload: Upload, active: Upload | undefined) {
+  if (upload.mode !== "pin") return undefined;
+  const continues =
+    active?.mode === "pin" &&
+    shareExpiry(active) > Date.now() &&
+    active.salt === upload.salt &&
+    active.pinHash === upload.pinHash;
+  return continues ? pinEpoch(active) : crypto.randomUUID();
 }
 function contentType(path: string) {
   const types: Record<string, string> = {
@@ -447,7 +460,9 @@ export class ShareStore extends DurableObject<Env> {
         if (active?.version === version) return json(receipt(active));
         if (upload.received.length !== upload.files.length) throw new Invalid(409, "incomplete upload");
         // Committing, including re-sharing, starts a fresh lifetime.
-        const share = { ...upload, expiresAt: Date.now() + SHARE_LIFETIME };
+        const share: Upload = { ...upload, expiresAt: Date.now() + SHARE_LIFETIME };
+        const epoch = nextPinEpoch(upload, active);
+        if (epoch) share.pinEpoch = epoch;
         await this.ctx.storage.put(activeKey, share);
         // Old snapshots are unreachable and reclaimed on the next alarm.
         if (active) await this.ctx.storage.put(`upload:${id}:${active.version}`, { ...active, expires: 0 });
@@ -484,7 +499,7 @@ export class ShareStore extends DurableObject<Env> {
       return reply(null, 302, { Location: `/${id}/` });
     const path = parts.slice(1).join("/") || "index.html";
     if (active.mode === "pin") {
-      const bound = await credential(active);
+      const bound = pinEpoch(active);
       const prefix = `session.${id}.${bound}.`;
       // A browser can send several cookies with this name (another path or
       // domain); any one of them that verifies unlocks the link.

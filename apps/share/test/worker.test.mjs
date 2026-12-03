@@ -300,7 +300,7 @@ test("committed files serve single byte ranges and HEAD with the same security h
   }
   assert.equal((await get(`/${identity}/missing.mp4`, { Range: "bytes=0-1" })).status, 404);
 });
-test("PIN media ranges require the credential-bound cookie, including after unlocking", async () => {
+test("PIN media ranges require the epoch-bound cookie, including after unlocking", async () => {
   const identity = "PinRanges1234567";
   const share = (credential) => stage(identity, "pin", "player", [["index.mp4", "0123456789"]], credential);
   await commit(identity, await share());
@@ -797,16 +797,27 @@ test("a same-PIN re-share keeps viewers unlocked; a new PIN, public interlude, u
   const rotatedCookie = await session("222222");
   assert.equal(await page(rotatedCookie), "third");
 
-  // Public to PIN: the CLI generates a new PIN and salt for the switch.
+  // A same-PIN upload staged before a switch to public and committed after it
+  // starts a fresh epoch: the public snapshot in between revoked every cookie.
+  const stagedBeforePublic = await stage(identity, "pin", "staged before public", [], rotated);
   await commit(identity, await stage(identity, "public", "open"));
   assert.equal(await (await get(`/${identity}/`)).text(), "open");
+  await commit(identity, stagedBeforePublic);
+  assert.match(await page(rotatedCookie), /Shared with you/);
+  assert.equal(await page(await session("222222")), "staged before public");
+
+  // Public to PIN: the CLI generates a new PIN and salt for the switch.
+  await commit(identity, await stage(identity, "public", "open"));
   const repinned = credentialFor("333333", "33333333333333333333333333333333");
   await commit(identity, await stage(identity, "pin", "pinned again", [], repinned));
   assert.match(await page(rotatedCookie), /Shared with you/);
   const repinnedCookie = await session("333333");
 
-  // Unshare, then a fresh share of the same ID with a new PIN.
+  // Unshare, then a fresh share of the same ID with a new PIN. An upload staged
+  // before the unshare can no longer commit.
+  const stagedBeforeDelete = await stage(identity, "pin", "staged before delete", [], repinned);
   assert.equal((await admin(`/${identity}`, "DELETE")).status, 204);
+  assert.equal((await admin(`/${identity}/uploads/${stagedBeforeDelete}/commit`, "POST")).status, 404);
   assert.equal((await get(`/${identity}/`, { Cookie: repinnedCookie })).status, 404);
   const reshared = credentialFor("444444", "44444444444444444444444444444444");
   await commit(identity, await stage(identity, "pin", "reshared", [], reshared));
@@ -814,10 +825,41 @@ test("a same-PIN re-share keeps viewers unlocked; a new PIN, public interlude, u
   const reshareCookie = await session("444444");
   assert.equal(await page(reshareCookie), "reshared");
 
-  // A cookie never outlives its share, even when the expired link is renewed with the same PIN.
-  await get(`/_test/advance-clock?ms=${30 * DAY + 60000}`);
-  assert.equal((await get(`/${identity}/`, { Cookie: reshareCookie })).status, 404);
+  // A cookie issued on day 29 never outlives its share, even when the expired
+  // link is renewed with the same PIN just after it expires.
+  await get(`/_test/advance-clock?ms=${29 * DAY}`);
+  const lateCookie = await session("444444");
+  assert.equal(await page(lateCookie), "reshared");
+  await get(`/_test/advance-clock?ms=${DAY + 60000}`);
+  for (const old of [reshareCookie, lateCookie])
+    assert.equal((await get(`/${identity}/`, { Cookie: old })).status, 404);
   await commit(identity, await stage(identity, "pin", "renewed", [], reshared));
-  assert.match(await page(reshareCookie), /Shared with you/);
+  for (const old of [reshareCookie, lateCookie]) assert.match(await page(old), /Shared with you/);
   assert.equal(await page(await session("444444")), "renewed");
+});
+test("a session cookie ends when the share it was issued under would have expired, even across a same-PIN re-share", async () => {
+  const DAY = 86400000;
+  const identity = "CookieCap1234567";
+  const credential = {
+    salt: "55555555555555555555555555555555",
+    pinHash: hashed("555555", "55555555555555555555555555555555"),
+  };
+  const session = async () => {
+    const response = await unlock(identity, await challenge(identity), "555555");
+    assert.equal(response.status, 303);
+    return response.headers.get("Set-Cookie");
+  };
+  await commit(identity, await stage(identity, "pin", "first", [], credential));
+  await get(`/_test/advance-clock?ms=${29 * DAY}`);
+  const header = await session();
+  assert.match(header, /Max-Age=(86[34]\d\d);/, "capped to the day left on the share");
+  const cookie = header.split(";")[0];
+  // Re-sharing with the same PIN extends the share and keeps the viewer unlocked,
+  // but the cookie keeps the expiry it was issued with.
+  await get(`/_test/advance-clock?ms=${DAY / 2}`);
+  await commit(identity, await stage(identity, "pin", "renewed early", [], credential));
+  assert.equal(await (await get(`/${identity}/`, { Cookie: cookie })).text(), "renewed early");
+  await get(`/_test/advance-clock?ms=${DAY / 2 + 60000}`);
+  assert.match(await (await get(`/${identity}/`, { Cookie: cookie })).text(), /Shared with you/);
+  assert.equal(await (await get(`/${identity}/`, { Cookie: (await session()).split(";")[0] })).text(), "renewed early");
 });
