@@ -16,13 +16,14 @@ const origin = "https://share.mauricekleine.com";
 const id = "Public1234567890",
   pinId = "Protected1234567";
 const salt = "0123456789abcdef0123456789abcdef";
-const pinHash = createHash("sha256").update(`${salt}:482913`).digest("hex");
+const hashed = (pin, pinSalt = salt) => createHash("sha256").update(`${pinSalt}:${pin}`).digest("hex");
+const pinHash = hashed("482913");
 const auth = { Authorization: "Bearer local-test-admin-only" };
 const fingerprint = "a".repeat(64);
 const admin = (path, method = "GET", body) =>
   worker.dispatchFetch(`${origin}/_admin/shares${path}`, { method, headers: auth, body });
 const get = (path, headers = {}) => worker.dispatchFetch(origin + path, { headers });
-async function stage(identity, mode, body = "<title>snapshot</title>", extras = []) {
+async function stage(identity, mode, body = "<title>snapshot</title>", extras = [], credential = { salt, pinHash }) {
   const files = [
     { path: "index.html", size: Buffer.byteLength(body) },
     ...extras.map(([path, data]) => ({ path, size: Buffer.byteLength(data) })),
@@ -30,7 +31,7 @@ async function stage(identity, mode, body = "<title>snapshot</title>", extras = 
   const start = await admin(
     `/${identity}/uploads`,
     "POST",
-    JSON.stringify({ mode, fingerprint, ...(mode === "pin" ? { salt, pinHash } : {}), files }),
+    JSON.stringify({ mode, fingerprint, ...(mode === "pin" ? credential : {}), files }),
   );
   assert.equal(start.status, 201, await start.clone().text());
   const { upload } = await start.json();
@@ -180,8 +181,8 @@ test("real R2/SQLite HTTP contract: uploads, atomic replace, auth, PINs and lock
   assert.ok(Number(response.headers.get("Retry-After")) >= 3590);
   headers(response);
   assert.equal(await (await get(`/${pinId}/`, { Cookie: cookieHeader })).text(), "protected content");
-  await commit(pinId, await stage(pinId, "pin", "rotated"));
-  assert.match(await (await get(`/${pinId}/`, { Cookie: cookieHeader })).text(), /Shared with you/);
+  await commit(pinId, await stage(pinId, "pin", "updated"));
+  assert.equal(await (await get(`/${pinId}/`, { Cookie: cookieHeader })).text(), "updated");
   assert.equal((await unlock(pinId, await challenge(pinId), "482913")).status, 429);
   await get("/_test/advance-clock?ms=3600001");
   const expiredForm = await challenge(pinId);
@@ -299,9 +300,9 @@ test("committed files serve single byte ranges and HEAD with the same security h
   }
   assert.equal((await get(`/${identity}/missing.mp4`, { Range: "bytes=0-1" })).status, 404);
 });
-test("PIN media ranges require the version-bound cookie, including after unlocking", async () => {
+test("PIN media ranges require the credential-bound cookie, including after unlocking", async () => {
   const identity = "PinRanges1234567";
-  const share = () => stage(identity, "pin", "player", [["index.mp4", "0123456789"]]);
+  const share = (credential) => stage(identity, "pin", "player", [["index.mp4", "0123456789"]], credential);
   await commit(identity, await share());
   async function locked(cookie) {
     for (const method of ["GET", "HEAD"]) {
@@ -335,7 +336,8 @@ test("PIN media ranges require the version-bound cookie, including after unlocki
     headers(media, false);
   }
   await locked();
-  await commit(identity, await share());
+  const newSalt = "fedcba9876543210fedcba9876543210";
+  await commit(identity, await share({ salt: newSalt, pinHash: hashed("135790", newSalt) }));
   await locked(cookie);
   await admin(`/${identity}`, "DELETE");
   assert.equal((await get(`/${identity}/index.mp4`, { Cookie: cookie, Range: "bytes=0-1" })).status, 404);
@@ -767,4 +769,55 @@ test("a file PUT that finishes after its upload was revoked and reclaimed leaves
   assert.equal((await pending).status, 404);
   const bucket = await worker.getR2Bucket("BUCKET");
   assert.equal((await bucket.list({ prefix: `${identity}/` })).objects.length, 0);
+});
+test("a same-PIN re-share keeps viewers unlocked; a new PIN, public interlude, unshare or expiry signs them out", async () => {
+  const DAY = 86400000;
+  const identity = "KeepUnlocked1234";
+  const credentialFor = (pin, pinSalt) => ({ salt: pinSalt, pinHash: hashed(pin, pinSalt) });
+  const session = async (pin) => {
+    const response = await unlock(identity, await challenge(identity), pin);
+    assert.equal(response.status, 303);
+    return response.headers.get("Set-Cookie").split(";")[0];
+  };
+  const page = async (cookie) => (await get(`/${identity}/`, { Cookie: cookie })).text();
+  const first = credentialFor("111111", "11111111111111111111111111111111");
+  await commit(identity, await stage(identity, "pin", "first", [], first));
+  const cookie = await session("111111");
+  const openForm = await challenge(identity);
+  await commit(identity, await stage(identity, "pin", "second", [["notes.txt", "added"]], first));
+  assert.equal(await page(cookie), "second");
+  assert.equal(await (await get(`/${identity}/notes.txt`, { Cookie: cookie })).text(), "added");
+  assert.equal((await unlock(identity, openForm, "111111")).status, 303, "a PIN form survives a same-PIN re-share");
+
+  const rotated = credentialFor("222222", "22222222222222222222222222222222");
+  await commit(identity, await stage(identity, "pin", "third", [], rotated));
+  assert.match(await page(cookie), /Shared with you/);
+  assert.equal((await unlock(identity, openForm, "222222")).status, 403, "a PIN form dies with its PIN");
+  assert.equal((await unlock(identity, await challenge(identity), "111111")).status, 403);
+  const rotatedCookie = await session("222222");
+  assert.equal(await page(rotatedCookie), "third");
+
+  // Public to PIN: the CLI generates a new PIN and salt for the switch.
+  await commit(identity, await stage(identity, "public", "open"));
+  assert.equal(await (await get(`/${identity}/`)).text(), "open");
+  const repinned = credentialFor("333333", "33333333333333333333333333333333");
+  await commit(identity, await stage(identity, "pin", "pinned again", [], repinned));
+  assert.match(await page(rotatedCookie), /Shared with you/);
+  const repinnedCookie = await session("333333");
+
+  // Unshare, then a fresh share of the same ID with a new PIN.
+  assert.equal((await admin(`/${identity}`, "DELETE")).status, 204);
+  assert.equal((await get(`/${identity}/`, { Cookie: repinnedCookie })).status, 404);
+  const reshared = credentialFor("444444", "44444444444444444444444444444444");
+  await commit(identity, await stage(identity, "pin", "reshared", [], reshared));
+  assert.match(await page(repinnedCookie), /Shared with you/);
+  const reshareCookie = await session("444444");
+  assert.equal(await page(reshareCookie), "reshared");
+
+  // A cookie never outlives its share, even when the expired link is renewed with the same PIN.
+  await get(`/_test/advance-clock?ms=${30 * DAY + 60000}`);
+  assert.equal((await get(`/${identity}/`, { Cookie: reshareCookie })).status, 404);
+  await commit(identity, await stage(identity, "pin", "renewed", [], reshared));
+  assert.match(await page(reshareCookie), /Shared with you/);
+  assert.equal(await page(await session("444444")), "renewed");
 });

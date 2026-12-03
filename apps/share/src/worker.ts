@@ -209,6 +209,11 @@ async function verify(key: string, token: string, prefix: string) {
   const bytes = Uint8Array.from(signature.match(/../g)!, (n) => parseInt(n, 16));
   return crypto.subtle.verify("HMAC", await hmac(key), bytes, encoder.encode(payload));
 }
+// Sessions and PIN forms bind to the share's credential, not its snapshot: a re-share
+// with the same salt and PIN hash keeps viewers unlocked, and a new salt or PIN signs them out.
+async function credential(share: Upload) {
+  return hex(await digest(`${share.salt}:${share.pinHash}`)).slice(0, 32);
+}
 function contentType(path: string) {
   const types: Record<string, string> = {
     html: "text/html; charset=utf-8",
@@ -479,7 +484,8 @@ export class ShareStore extends DurableObject<Env> {
       return reply(null, 302, { Location: `/${id}/` });
     const path = parts.slice(1).join("/") || "index.html";
     if (active.mode === "pin") {
-      const prefix = `session.${id}.${active.version}.`;
+      const bound = await credential(active);
+      const prefix = `session.${id}.${bound}.`;
       // A browser can send several cookies with this name (another path or
       // domain); any one of them that verifies unlocks the link.
       const cookies = (request.headers.get("Cookie") ?? "")
@@ -487,14 +493,14 @@ export class ShareStore extends DurableObject<Env> {
         .map((s) => s.trim())
         .filter((s) => s.startsWith(`__Secure-artifact-${id}=`))
         .map((s) => s.slice(`__Secure-artifact-${id}=`.length));
-      if (form) return this.unlock(request, form, active);
+      if (form) return this.unlock(request, form, active, bound);
       let unlocked = false;
       for (const cookie of cookies) if ((unlocked = await verify(this.env.COOKIE_KEY, cookie, prefix))) break;
       if (!unlocked) {
         if (!["GET", "HEAD"].includes(request.method)) return reply();
         const challenge = await signed(
           this.env.COOKIE_KEY,
-          `form.${id}.${active.version}.${Date.now() + 600000}.${crypto.randomUUID()}`,
+          `form.${id}.${bound}.${Date.now() + 600000}.${crypto.randomUUID()}`,
         );
         const response = reply(request.method === "HEAD" ? null : pinPage(id, challenge, storedMode(request)), 200, {
           "Content-Type": "text/html; charset=utf-8",
@@ -531,10 +537,10 @@ export class ShareStore extends DurableObject<Env> {
       ...(type === "application/octet-stream" ? { "Content-Disposition": "attachment" } : {}),
     });
   }
-  async unlock(request: Request, form: URLSearchParams, active: Upload) {
+  async unlock(request: Request, form: URLSearchParams, active: Upload, bound: string) {
     if (
       request.headers.get("Content-Type")?.split(";")[0] !== "application/x-www-form-urlencoded" ||
-      !(await verify(this.env.COOKIE_KEY, form.get("challenge") || "", `form.${active.id}.${active.version}.`))
+      !(await verify(this.env.COOKIE_KEY, form.get("challenge") || "", `form.${active.id}.${bound}.`))
     )
       return reply("Invalid form; reload the link.", 403);
     const key = `attempt:${active.id}`;
@@ -561,7 +567,7 @@ export class ShareStore extends DurableObject<Env> {
       );
     }
     const until = Math.min(time + 30 * DAY, shareExpiry(active));
-    const session = await signed(this.env.COOKIE_KEY, `session.${active.id}.${active.version}.${until}`);
+    const session = await signed(this.env.COOKIE_KEY, `session.${active.id}.${bound}.${until}`);
     return reply(null, 303, {
       Location: `/${active.id}/`,
       "Set-Cookie": `__Secure-artifact-${active.id}=${session}; Path=/${active.id}/; Max-Age=${Math.ceil((until - time) / 1000)}; HttpOnly; Secure; SameSite=Lax`,

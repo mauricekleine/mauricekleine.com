@@ -80,7 +80,8 @@ serialized section. A slow file or unlock sender cannot stall other links. R2 ho
 immutable `id/version/path` objects; only the DO pointer makes them visible.
 Existing in-flight responses can finish after deletion.
 Each request sees one committed version; a page loading assets during replacement
-can span versions. Re-share replaces the whole snapshot and invalidates prior cookies.
+can span versions. Re-share replaces the whole snapshot; unlocked viewers stay
+unlocked when it keeps the salt and PIN hash.
 
 Artifacts must be self-contained, in both modes, just as on the private vhost.
 The required opaque-origin sandbox and no-CORS policy prevent same-host ES modules
@@ -110,16 +111,22 @@ Online guessing is bounded; a six-digit PIN is not strong protection against an
 R2/DO reader doing offline enumeration. Only salted hashes reach the Worker.
 
 Bearer digests use Workers' native constant-time comparison. Cookie HMACs use native
-Web Crypto verification and bind ID, immutable version, expiry and purpose. Cookies
-are Secure, HttpOnly, SameSite=Lax, host-only, scoped to the link, and last 30 days
-or until the share expires, whichever is sooner.
-Changing the PIN rotates the version. All bodies use `private, no-store`, including
-public snapshots, to make revocation and mode changes immediate at the server.
+Web Crypto verification and bind ID, credential, expiry and purpose. The credential
+is a 128-bit digest of the share's salt and PIN hash, not its snapshot version: a
+re-share with the same salt and hash keeps cookies valid and serves the new files,
+while a new PIN or salt invalidates every cookie and open PIN form. `mk artifacts`
+sends a fresh salt whenever it generates a PIN (first share, public to PIN, a share
+after unshare, `--new-pin`), so those paths sign viewers out too. Public mode checks no
+cookie, and delete or expiry answers 404 before any cookie check. Cookies are Secure,
+HttpOnly, SameSite=Lax, host-only, scoped to the link, and last 30 days or until the
+share expires, whichever is sooner, so a link re-shared after it expired never
+honours a cookie from before. All bodies use `private, no-store`, including public
+snapshots, to make revocation and mode changes immediate at the server.
 
 Responses other than PDFs and the four media types below carry the private vhost's
 opaque-origin CSP sandbox, including HTML and SVG. Sandboxed artifacts
 cannot read/set cookies or read PIN pages, even though the URLs share a host. The PIN
-form has no script and receives a signed random, version-bound, ten-minute challenge;
+form has no script and receives a signed random, credential-bound, ten-minute challenge;
 POSTs without it never count. Its opaque sandbox produces `Origin: null`, so origin
 checking alone would be insufficient. No CORS means sandboxed scripts cannot fetch
 a challenge, and `frame-ancestors 'none'` prevents embedding/clickjacking the form.
@@ -166,7 +173,7 @@ import json, secrets, sys
 title = sys.argv[1]
 notes = ("Artifact sharing admin bearer; read by mk artifacts on Soliton and by the artifact-share Worker; authorizes upload, replace, list and delete."
          if title == "ARTIFACT_SHARE_TOKEN" else
-         "Artifact-share Worker HMAC key; signs link/version-bound cookies and PIN forms; read only for deployment.")
+         "Artifact-share Worker HMAC key; signs link/PIN-bound cookies and PIN forms; read only for deployment.")
 print(json.dumps({"title": title, "category": "API_CREDENTIAL", "fields": [
     {"id": "credential", "label": "credential", "type": "CONCEALED", "value": secrets.token_hex(32)},
     {"id": "notesPlain", "purpose": "NOTES", "type": "STRING", "value": notes}]}))
