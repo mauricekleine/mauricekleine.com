@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-const { createWolkieFetch, parseHeadersFile } = await import("../src/wolkie-server.ts");
+const { createWolkieFetch, createWolkieHttpServer, parseHeadersFile } = await import("../src/wolkie-server.ts");
 
 function makeFixtureSite() {
   const dir = mkdtempSync(join(tmpdir(), "wolkie-web-test-"));
@@ -48,6 +49,25 @@ function makeFixtureSite() {
   return dir;
 }
 
+function rawHttp(port, { method = "GET", path = "/", headers = {}, body } = {}) {
+  return new Promise((resolvePromise, rejectPromise) => {
+    const req = httpRequest({ host: "127.0.0.1", port, method, path, headers }, (res) => {
+      const chunks = [];
+      res.on("data", (chunk) => chunks.push(chunk));
+      res.on("end", () => {
+        resolvePromise({
+          status: res.statusCode,
+          headers: res.headers,
+          body: Buffer.concat(chunks).toString("utf8"),
+        });
+      });
+    });
+    req.on("error", rejectPromise);
+    if (body) req.write(body);
+    req.end();
+  });
+}
+
 test("parseHeadersFile handles comments, params, wildcards, and repeated Link headers", () => {
   const rules = parseHeadersFile(`
 # comment
@@ -63,21 +83,35 @@ test("parseHeadersFile handles comments, params, wildcards, and repeated Link he
   assert.ok(!rules[1].regex.test("/essays/my-post"));
 });
 
-test("wolkie fetch serves pages, HTML alias 308s, Markdown negotiation, MCP, short links, headers, and 404s", async () => {
+test("wolkie fetch serves pages, revalidation/304, alias 308s, Markdown, short links, headers, and 404s", async () => {
   const dir = makeFixtureSite();
   try {
-    const fetchSite = createWolkieFetch(dir);
+    const fetchSite = createWolkieFetch(dir, {
+      RESEND_API_KEY: "test",
+      TURNSTILE_SECRET: "test",
+      SUBSCRIBE_SECRET: "test",
+    });
     const origin = "https://www.mauricekleine.com";
 
-    // Home HTML + multiple Link headers + security headers
+    // Home HTML + default revalidation Cache-Control + ETag + Link + security headers
     const home = await fetchSite(new Request(`${origin}/`));
     assert.equal(home.status, 200);
     assert.match(home.headers.get("content-type") ?? "", /^text\/html/);
+    assert.equal(home.headers.get("cache-control"), "public, max-age=0, must-revalidate");
+    const etag = home.headers.get("etag");
+    assert.ok(etag && etag.startsWith('"') && etag.endsWith('"'), `expected ETag, got ${etag}`);
     assert.equal(home.headers.get("strict-transport-security"), "max-age=31536000");
     assert.equal(home.headers.get("x-content-type-options"), "nosniff");
     assert.match(home.headers.get("link") ?? "", /api-catalog/);
     assert.match(home.headers.get("link") ?? "", /index\.md/);
     assert.equal(await home.text(), "<!doctype html><h1>home</h1>");
+
+    // Conditional request with matching ETag returns 304 Not Modified with empty body
+    const notModified = await fetchSite(new Request(`${origin}/`, { headers: { "if-none-match": etag } }));
+    assert.equal(notModified.status, 304);
+    assert.equal(notModified.headers.get("etag"), etag);
+    assert.equal(notModified.headers.get("cache-control"), "public, max-age=0, must-revalidate");
+    assert.equal(await notModified.text(), "");
 
     // Markdown content negotiation
     const md = await fetchSite(new Request(`${origin}/about`, { headers: { accept: "text/markdown" } }));
@@ -99,6 +133,37 @@ test("wolkie fetch serves pages, HTML alias 308s, Markdown negotiation, MCP, sho
       assert.equal(res.headers.get("location"), `${target}?q=1`, alias);
     }
 
+    // Protocol-relative alias paths stay on origin and never emit //host redirects
+    for (const [alias, expectedTarget] of [
+      ["//about.html", "/about"],
+      ["//about/", "/about"],
+      ["///index.html", "/"],
+      ["//essays/demo.html", "/essays/demo"],
+    ]) {
+      const res = await fetchSite(new Request(`${origin}${alias}?q=1`));
+      assert.ok(res.status === 307 || res.status === 308, `expected redirect for ${alias}, got ${res.status}`);
+      const loc = res.headers.get("location") ?? "";
+      assert.equal(loc, `${expectedTarget}?q=1`, alias);
+      assert.ok(!loc.startsWith("//"), `redirect must stay on origin: ${loc}`);
+      assert.equal(new URL(loc, origin).origin, origin);
+    }
+
+    // Static asset delivery is limited to GET and HEAD
+    const postAbout = await fetchSite(new Request(`${origin}/about`, { method: "POST" }));
+    assert.equal(postAbout.status, 405);
+    assert.equal(postAbout.headers.get("allow"), "GET, HEAD");
+    assert.equal(await postAbout.text(), "");
+
+    // Dynamic POST routes continue to work
+    const postSubscribe = await fetchSite(
+      new Request(`${origin}/subscribe`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: "not-an-email" }),
+      }),
+    );
+    assert.equal(postSubscribe.status, 400);
+
     // Apex -> www redirect
     const apex = await fetchSite(new Request("https://mauricekleine.com/about"));
     assert.equal(apex.status, 301);
@@ -113,7 +178,7 @@ test("wolkie fetch serves pages, HTML alias 308s, Markdown negotiation, MCP, sho
     assert.equal(ghLink.status, 302);
     assert.equal(ghLink.headers.get("location"), "https://github.com/mauricekleine");
 
-    // _headers rules for fonts, essay assets, and .well-known/api-catalog
+    // _headers rules override default Cache-Control for fonts and .well-known/api-catalog
     const font = await fetchSite(new Request(`${origin}/fonts/font.woff2`));
     assert.equal(font.status, 200);
     assert.equal(font.headers.get("access-control-allow-origin"), "*");
@@ -138,6 +203,66 @@ test("wolkie fetch serves pages, HTML alias 308s, Markdown negotiation, MCP, sho
     assert.equal(head.status, 200);
     assert.equal(await head.text(), "");
   } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("HTTP server catches rejected request conversions (TRACE, malformed host) and stays alive", async () => {
+  const dir = makeFixtureSite();
+  const server = createWolkieHttpServer(dir);
+  await new Promise((resolvePromise) => server.listen(0, "127.0.0.1", resolvePromise));
+  const address = server.address();
+  const port = typeof address === "object" && address ? address.port : 0;
+
+  try {
+    // TRACE throws in undici/Node fetch Request constructor -> must return 405, not crash
+    const traceRes = await rawHttp(port, {
+      method: "TRACE",
+      path: "/",
+      headers: { host: "www.mauricekleine.com" },
+    });
+    assert.equal(traceRes.status, 405);
+    assert.equal(traceRes.headers["x-content-type-options"], "nosniff");
+
+    // Malformed X-Forwarded-Host -> must return 400, not crash
+    const badHost = await rawHttp(port, {
+      method: "GET",
+      path: "/",
+      headers: { "x-forwarded-host": "evil.test/inject" },
+    });
+    assert.equal(badHost.status, 400);
+
+    // Protocol-relative request path over real HTTP stays on origin
+    const protoRel = await rawHttp(port, {
+      method: "GET",
+      path: "//about.html",
+      headers: { host: "www.mauricekleine.com" },
+    });
+    assert.ok(protoRel.status === 307 || protoRel.status === 308);
+    assert.equal(protoRel.headers.location, "/about");
+
+    // POST to static HTML over real HTTP returns 405
+    const postStatic = await rawHttp(port, {
+      method: "POST",
+      path: "/about",
+      headers: { host: "www.mauricekleine.com" },
+    });
+    assert.equal(postStatic.status, 405);
+    assert.equal(postStatic.headers.allow, "GET, HEAD");
+
+    // Server still answers the next normal request with 200
+    const nextOk = await rawHttp(port, {
+      method: "GET",
+      path: "/",
+      headers: { host: "www.mauricekleine.com" },
+    });
+    assert.equal(nextOk.status, 200);
+    assert.equal(nextOk.headers["cache-control"], "public, max-age=0, must-revalidate");
+    assert.ok(nextOk.headers.etag);
+    assert.equal(nextOk.body, "<!doctype html><h1>home</h1>");
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolvePromise) => server.close(resolvePromise));
     rmSync(dir, { recursive: true, force: true });
   }
 });
