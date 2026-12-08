@@ -24,7 +24,7 @@ The web Worker serves the page (`apps/web/src/server-behavior.ts`). mk.wtf serve
 
 ## Art
 
-Every tool runs from `apps/buttons` through `uv` (`mise exec` supplies it). `tools/art.py` draws with Nano Banana Pro (`gemini-3-pro-image`), with the key from `GEMINI_API_KEY` or `op://Soliton Agents/GEMINI_API_KEY/password`.
+Every tool runs from `apps/buttons` through `uv` (`mise exec` supplies it). `tools/art.py` draws with Nano Banana Pro (`gemini-3-pro-image`), with the key from `GEMINI_API_KEY` or `op://Superthread Fleet/GEMINI_API_KEY/password`.
 
 1. Draw takes. Each prompt in `art/prompts/` is a whole prompt: a scene composed from `style.txt` and `style-end.txt`, or an edit. Each take is saved as `art/takes/<name>-<n>.png`, with its prompt and references in `<name>-<n>.json`.
 

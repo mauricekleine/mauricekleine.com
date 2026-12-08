@@ -149,7 +149,7 @@ From the root, `bun run test` includes Miniflare/workerd R2 + SQLite DO HTTP tes
 credentials; use its URL only for fixtures. It never accesses Cloudflare or 1Password.
 The CLI supports `MK_ARTIFACT_SHARE_URL` (HTTPS, or loopback HTTP for local testing)
 and `MK_ARTIFACT_SHARE_TOKEN` environment overrides. The default token is read from
-`op://Soliton Agents/ARTIFACT_SHARE_TOKEN/credential` without logging it.
+`op://Superthread Fleet/ARTIFACT_SHARE_TOKEN/credential` without logging it.
 
 `GET /_health` returns `{sha}` from the build's `BUILD_SHA` through the store, with the same security
 headers. `bun run --cwd apps/share build` stamps HEAD; `cf deploy --prebuilt --dry-run` from `apps/share` validates
@@ -161,7 +161,7 @@ Run from a fresh checkout of this repo on the M5, after loading `mk-cloudflare` 
 `mk-1password`. Select Superthread (`cloudflare-account --name` from this repo). Keep the
 R2 bucket private with no r2.dev or custom bucket domain. The Worker is its only reader.
 
-Create two **API Credential** items in **Soliton Agents**, with a concealed built-in
+Create two **API Credential** items in **Superthread Fleet**, with a concealed built-in
 `credential` field and notes naming the readers and scope. The admin token authorizes
 all share changes; the cookie key signs only sessions/forms. Neither expires.
 These commands generate 32 random bytes per item and pipe JSON directly into the
@@ -171,7 +171,7 @@ M5 desktop app (Touch ID). They print no credentials and create no secret files:
 set -o pipefail
 cloudflare-account --name  # must say superthread
 for item in ARTIFACT_SHARE_TOKEN ARTIFACT_SHARE_COOKIE_KEY; do
-  python3 - "$item" <<'PYSETUP' | op item create --account mauricekleine.1password.com --vault "Soliton Agents" --format json - >/dev/null
+  python3 - "$item" <<'PYSETUP' | op item create --account mauricekleine.1password.com --vault "Superthread Fleet" --format json - >/dev/null
 import json, secrets, sys
 title = sys.argv[1]
 notes = ("Artifact sharing admin bearer; read by mk artifacts on Soliton and by the artifact-share Worker; authorizes upload, replace, list and delete."
@@ -182,8 +182,8 @@ print(json.dumps({"title": title, "category": "API_CREDENTIAL", "fields": [
     {"id": "notesPlain", "purpose": "NOTES", "type": "STRING", "value": notes}]}))
 PYSETUP
 done
-op read "op://Soliton Agents/ARTIFACT_SHARE_TOKEN/credential" >/dev/null
-op read "op://Soliton Agents/ARTIFACT_SHARE_COOKIE_KEY/credential" >/dev/null
+op read "op://Superthread Fleet/ARTIFACT_SHARE_TOKEN/credential" >/dev/null
+op read "op://Superthread Fleet/ARTIFACT_SHARE_COOKIE_KEY/credential" >/dev/null
 bun install --frozen-lockfile
 bun run --cwd apps/share build
 cf r2 buckets create --name artifact-share
@@ -203,4 +203,4 @@ pipeline. Root `bun run deploy` deploys only the web app.
 After the dotfiles refresh, run `mk artifacts share <project>/<slug> --public` or
 `--pin` from the M5/Soliton and open the result. No Soliton Cloudflare credential or
 S3 key is needed. 1Password's existing read-only Soliton service account already sees
-Soliton Agents; confirm `op read ... >/dev/null` there, without changing vault access.
+Superthread Fleet; confirm `op read ... >/dev/null` there, without changing vault access.
