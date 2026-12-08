@@ -10,7 +10,7 @@
 
 OUT is a path prefix such as art/takes/door-analog. The prompt file holds the
 whole prompt; lines starting with # are notes and never reach the model.
-The key comes from GEMINI_API_KEY, else from 1Password (Soliton Agents).
+The key comes from GEMINI_API_KEY, else from 1Password (Superthread Fleet).
 """
 
 import argparse
@@ -30,7 +30,7 @@ from pathlib import Path
 from PIL import Image
 
 MODEL = "gemini-3-pro-image"
-KEY_REFERENCE = "op://Soliton Agents/GEMINI_API_KEY/password"
+KEY_REFERENCE = "op://Superthread Fleet/GEMINI_API_KEY/password"
 
 
 def api_key():
