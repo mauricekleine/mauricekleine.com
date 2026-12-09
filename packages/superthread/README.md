@@ -204,7 +204,7 @@ The report lands in `test/clean-room/.out/report.json`. Flags: `--record` re-rec
 
 To look at a kept app in a browser, run `bun test/clean-room/serve.ts <name>` from this directory. It serves the app on a free port on 127.0.0.1 in its own process group and writes the group and port to `test/clean-room/.out/`; `bun test/clean-room/serve.ts <name> --stop` stops that group. Run it directly, not through hyperspeed-run, which stops what its command started when the command exits.
 
-This package pins its own shadcn (4.22.1) for the registry build, the mirror and the clean room. The root keeps 4.21.0, because www imports the root copy's `shadcn/tailwind.css`.
+This package pins its own shadcn (4.22.1) for the registry build, the mirror and the clean room. The root pins shadcn as well, because www imports the root copy's `shadcn/tailwind.css`. While the two pins match, Bun installs one copy at the root, so the scripts find the pinned CLI by module resolution rather than a fixed `node_modules` path.
 
 ## Versions and stamps
 
