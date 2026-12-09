@@ -19,7 +19,7 @@ jobs:
       # GitHub's dependency graph reads package.json but not bun.lock, so Dependabot misses transitive advisories
       # such as ws GHSA-37g9-w4hg-h9qr. Pass --ignore=<GHSA> only for an advisory verified unreachable, with its
       # reason and delete condition. Delete this job once Dependabot alerts on bun.lock's transitive packages.
-      # GHSA-mrhx-c7xc-m3w5 (zod < 4.6.6) has no 3.x fix. The copies below 4.6.6 are zod 3.25.76 inside two dev CLIs:
-      # @google/design.md 0.4.0 (`designmd lint` on this repository's DESIGN.md) and the root shadcn 4.21 (installs from
-      # the @mk registry). Every zod 4 copy is 4.6.6. Delete the ignore once both depend on zod 4 (shadcn 4.22 does).
+      # GHSA-mrhx-c7xc-m3w5 (zod < 4.6.6) has no 3.x fix. The one copy below 4.6.6 is zod 3.25.76 inside the dev CLI
+      # @google/design.md 0.4.0 (`designmd lint` on this repository's DESIGN.md). Every zod 4 copy is 4.6.6. Delete the
+      # ignore once @google/design.md depends on zod 4.
       - run: bun audit --audit-level=high --ignore=GHSA-mrhx-c7xc-m3w5

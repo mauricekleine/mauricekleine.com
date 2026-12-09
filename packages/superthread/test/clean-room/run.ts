@@ -15,12 +15,13 @@
 // template (upstream/templates) as SHADCN_TEMPLATE_DIR, a closed stdin and a 180 second timeout, so a
 // prompt fails fast instead of hanging. The report goes to test/clean-room/.out/report.json.
 import { createHash } from "node:crypto";
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { catalog, docSectionGroups } from "../../items/catalog.ts";
+import { shadcnPackage } from "../../scripts/shadcn-bin.ts";
 
 const here = import.meta.dir;
 const pkg = resolve(here, "../..");
@@ -28,7 +29,8 @@ const fixture = join(here, "fixture");
 const outDir = join(here, ".out");
 const mirror = join(pkg, "upstream/cli");
 const templates = join(pkg, "upstream/templates");
-const pinnedBin = join(pkg, "node_modules/.bin/shadcn");
+const pinned = shadcnPackage();
+const pinnedBin = pinned.bin;
 const upstreamOrigin = "https://ui.shadcn.com";
 const userAgent = "bun/1.4.4";
 
@@ -156,9 +158,8 @@ function shadcn(args: string[], cwd: string, label: string) {
 
 async function cliVersion(): Promise<{ version: string; from: string }> {
   if (!latest) {
-    const file = join(dirname(dirname(realpathSync(pinnedBin))), "package.json");
-    const { version } = JSON.parse(await readFile(file, "utf8")) as { version: string };
-    return { version, from: relative(pkg, file) };
+    const { version } = JSON.parse(await readFile(pinned.manifest, "utf8")) as { version: string };
+    return { version, from: relative(pkg, pinned.manifest) };
   }
   const ran = await exec([...cliCommand, "--version"], { cwd: tmpdir(), timeout: CLI_TIMEOUT, label: "cli-version" });
   await expectOk(ran, "shadcn@latest --version");
@@ -564,7 +565,7 @@ async function main(): Promise<boolean> {
   const cli = await cliVersion();
   const sourcePkg = { dir: pkg };
   const report: Record<string, unknown> = {
-    cli: { ...cli, command: latest ? "bun x --bun shadcn@latest" : "packages/superthread/node_modules/.bin/shadcn" },
+    cli: { ...cli, command: latest ? "bun x --bun shadcn@latest" : relative(resolve(pkg, "../.."), pinnedBin) },
     record: values.record,
   };
   let step4Files = new Map<string, string>();
