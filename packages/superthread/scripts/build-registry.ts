@@ -16,6 +16,7 @@ import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { catalog, type CatalogItem } from "../items/catalog.ts";
 import { derive, floors, owners } from "./imports.ts";
+import { shadcnPackage } from "./shadcn-bin.ts";
 
 const pkg = join(import.meta.dir, "..");
 const production = "https://superthread.mauricekleine.com";
@@ -68,7 +69,7 @@ async function main() {
   // 8. the base reaches init's @mk URL and nothing else
   const mkUrl = values.snapshot ? `${base}/r/v/${version}/{name}.json` : `${base}/r/{name}.json`;
 
-  const shadcn = values.shadcn ? resolve(values.shadcn) : join(pkg, "node_modules/.bin/shadcn");
+  const shadcn = values.shadcn ? resolve(values.shadcn) : shadcnPackage().bin;
   if (!(await exists(shadcn))) throw new Error(`no shadcn binary at ${shadcn}; install, or pass --shadcn <path>`);
 
   // Sources are read once, so the dependencies, the stamps and meta all see the same bytes.
