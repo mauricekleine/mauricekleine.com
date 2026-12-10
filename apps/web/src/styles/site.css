@@ -442,8 +442,7 @@
     margin-top: 24px;
   }
   .prose > p,
-  .section-intro,
-  .said-out-loud {
+  .section-intro {
     max-width: 27.5em;
     font-family: var(--font-serif);
     font-size: var(--text-read);
@@ -622,11 +621,16 @@
     width: 16px;
     height: 16px;
   }
-  .said-out-loud {
+  .short-bio {
     margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .short-bio p + p {
+    margin-top: 8px;
     font-size: var(--text-summary);
     line-height: var(--text-summary--line-height);
-    font-family: var(--font-sans);
+    text-wrap: pretty;
   }
 
   /* the essay: Erode at the reading measure; authored headings keep their casing */

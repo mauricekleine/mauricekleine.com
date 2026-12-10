@@ -6,6 +6,7 @@ const sections = [
   { id: "about", title: "About" },
   { id: "build", title: "What I build" },
   { id: "community", title: "Community" },
+  { id: "talks", title: "Talks & podcasts" },
   { id: "philosophy", title: "Philosophy" },
   { id: "connect", title: "Connect" },
 ];
@@ -37,7 +38,7 @@ export function AboutPage() {
         <p>
           In 2023 I co-founded Subthread, where we built dozens of AI products: chatbots, recruitment pipelines,
           consumer apps. That opened my eyes to how powerful AI can be for businesses of all sizes. These days I'm AI
-          Engineering Lead at <a href="https://waimakers.com">Waimakers</a>, helping organizations put AI to work.
+          Engineering Lead at <a href="https://www.waimakers.com">Waimakers</a>, helping organizations put AI to work.
         </p>
         <p>
           I'd freelanced for Waimakers for years, and somewhere along the way I started sitting in on scoping calls and
@@ -65,6 +66,54 @@ export function AboutPage() {
           Building alone can be isolating. Having people who get the journey, wins and failures, makes it more
           sustainable.
         </p>
+      </Section>
+
+      <Section id="talks" title="Talks & podcasts">
+        <ul className="essay-list">
+          <li>
+            <a href="https://www.meetup.com/tech-talks-by-4cee/events/316776112/">
+              Software Factories &amp; Agentic Swarms
+            </a>
+            <p>
+              Hoe de rol van de softwareontwikkelaar verandert wanneer AI-agents steeds meer taken zelfstandig
+              uitvoeren.
+            </p>
+            <p className="essay-meta">4CEE Tech Talks, Ede · November 2026</p>
+          </li>
+          <li>
+            <a href="https://www.aijenieuwecollega.nl/podcast-transcripts/90/90-van-software-engineer-naar-baas-van-een-leger-ai-agents-maurice-kleine-pt-2">
+              AI, je nieuwe collega (episodes 89, 90, 91)
+            </a>
+            <p>
+              Three Dutch podcast episodes on AI agent security (#89), managing an army of coding agents (#90), and
+              building software with AI (#91).
+            </p>
+            <p className="essay-meta">AI, je nieuwe collega · September 2026</p>
+          </li>
+          <li>
+            <a href="https://amsterdam.aitinkerers.org/talks/rsvp__2b46Ajj5RE">Self-hosting n8n as an AI backend</a>
+            <p>Setting up an LLM pipeline connecting Slack, Telegram, and a custom automation frontend.</p>
+            <p className="essay-meta">AI Tinkerers Amsterdam · May 2025</p>
+          </li>
+          <li>
+            <a href="https://www.youtube.com/watch?v=RDPkCs7foXs">Demystifying AI, episode 1</a>
+            <p>Interview with Nick Manzek on practical AI workflows and shipping LLM products.</p>
+            <p className="essay-meta">YouTube · 2024</p>
+          </li>
+          <li>
+            <a href="https://startremote.webflow.io/interviews/maurice-kleine">StartRemote interview</a>
+            <p>Conversation on leading remote product and engineering teams.</p>
+            <p className="essay-meta">StartRemote · 2020</p>
+          </li>
+        </ul>
+        <div className="short-bio">
+          <p className="type-meta">Short bio for events</p>
+          <p>
+            Maurice Kleine is AI Engineering Lead at Waimakers in Amsterdam, where he builds production AI systems and
+            agentic engineering workflows. Outside work he builds small internet tools and experiments including
+            Nonobench, Mockly, and Fluncle, and co-organizes Hackadam.
+          </p>
+        </div>
       </Section>
 
       <Section id="philosophy" title="Philosophy" className="prose">

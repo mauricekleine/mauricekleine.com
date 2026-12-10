@@ -45,6 +45,4 @@ Life is a series of experiments. Some of them end, and that's fine, as long as y
 - [Reddit](https://www.reddit.com/user/mauricekleine/)
 - [Email](mailto:hey@mauricekleine.com)
 
-Said out loud: [AI Tinkerers Amsterdam](https://amsterdam.aitinkerers.org/profile/client_kBU1ebRuvug) · [AI, je nieuwe collega](https://open.spotify.com/show/6qrTPgmddsRwlreYeKu7Ki) (Dutch) · [Demystifying AI](https://www.youtube.com/watch?v=RDPkCs7foXs) · [StartRemote](https://startremote.webflow.io/interviews/maurice-kleine) (2020)
-
 [More about me](https://www.mauricekleine.com/about.md)

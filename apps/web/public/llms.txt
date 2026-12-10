@@ -45,6 +45,6 @@ A TanStack Start app on Cloudflare Workers, prerendered to plain HTML. Markdown 
 
 ## Optional
 
-- [Waimakers](https://waimakers.com): The day job
+- [Waimakers](https://www.waimakers.com): The day job
 - [GitHub](https://github.com/mauricekleine): The code
 - [humans.txt](https://www.mauricekleine.com/humans.txt): For the humans

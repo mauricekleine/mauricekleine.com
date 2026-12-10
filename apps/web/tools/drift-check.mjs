@@ -14,7 +14,9 @@ const README = "https://raw.githubusercontent.com/mauricekleine/mauricekleine/ma
 const UA = "Mozilla/5.0 (compatible; mauricekleine-drift/1.0; +https://www.mauricekleine.com)";
 // hackadam.nl's domain holder looks after it, so this check leaves that host alone
 const unchecked = new Set(["hackadam"]);
-const quests = Object.values(sideQuests).filter((quest) => !unchecked.has(quest.name));
+const quests = Object.entries(sideQuests)
+  .filter(([key]) => !unchecked.has(key))
+  .map(([, quest]) => quest);
 const ownedHosts = new Set(["www.mauricekleine.com", ...quests.map((quest) => new URL(quest.url).host)]);
 const bare = (host) => host.replace(/^www\./, "");
 
