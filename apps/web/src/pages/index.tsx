@@ -44,8 +44,9 @@ export function HomePage() {
     >
       <Section id="currently" title="Currently" className="prose">
         <p>
-          AI Engineering Lead at <a href="https://waimakers.com">Waimakers</a>, helping organizations put AI to work.
-          Before that: 14+ years of building software as an engineer, product owner, engineering manager, and founder.
+          AI Engineering Lead at <a href="https://www.waimakers.com">Waimakers</a>, helping organizations put AI to
+          work. Before that: 14+ years of building software as an engineer, product owner, engineering manager, and
+          founder.
         </p>
         <p>
           That's the day job. Everything below happens after dinner, and these days a fleet of coding agents does most
@@ -90,13 +91,6 @@ export function HomePage() {
 
       <Section id="elsewhere" title="Elsewhere">
         <ElsewhereLinks />
-        <p className="said-out-loud">
-          Said out loud:{" "}
-          <a href="https://amsterdam.aitinkerers.org/profile/client_kBU1ebRuvug">AI Tinkerers Amsterdam</a> ·{" "}
-          <a href="https://open.spotify.com/show/6qrTPgmddsRwlreYeKu7Ki">AI, je nieuwe collega</a> (Dutch) ·{" "}
-          <a href="https://www.youtube.com/watch?v=RDPkCs7foXs">Demystifying AI</a> ·{" "}
-          <a href="https://startremote.webflow.io/interviews/maurice-kleine">StartRemote</a> (2020)
-        </p>
         <p className="more-link">
           <a href="/about">More about me →</a>
         </p>
