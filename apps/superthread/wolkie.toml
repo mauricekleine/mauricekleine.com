@@ -1,0 +1,4 @@
+runtime = "node-26"
+install_command = "cd ../.. && bun install --frozen-lockfile"
+build = "cd ../.. && bun run build:superthread"
+start = "src/wolkie-server.ts"
