@@ -1,5 +1,5 @@
-// superthread.mauricekleine.com as a TanStack Start worker with static assets.
-// deploy with: bun run deploy:superthread (cf deploy --prebuilt from apps/superthread)
+// The Cloudflare Vite plugin builds superthread.mauricekleine.com from this config: it prerenders every page
+// through src/server.ts and writes cf's build output, whose assets src/wolkie-server.ts serves on Wolkie.
 import { bindings, defineConfig } from "cf/config";
 
 export default defineConfig({

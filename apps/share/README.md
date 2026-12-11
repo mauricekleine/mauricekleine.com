@@ -7,7 +7,7 @@ Workers Builds deploys it in the Superthread account after a merge to `main` tha
 changes `apps/share/`, `packages/superthread/`, `package.json` or `bun.lock`. It builds with
 `bun install --frozen-lockfile && bun run --cwd apps/share build` and deploys with
 `bun run --cwd apps/share deploy`. Deploys keep the Worker's existing secrets.
-Root `bun run deploy:verify <sha>` waits for both Workers.
+Root `bun run deploy:verify <sha>` waits for it beside the Wolkie sites.
 
 ## Admin API v1
 
@@ -198,7 +198,7 @@ attaches **only** `share.mauricekleine.com`. `exports.durableObject({storage:"sq
 is cf's migration declaration; no separate Wrangler migration is needed. Existing
 `mauricekleine-com` and all four of its domains are untouched. Later releases repeat
 the build and `bun run --cwd apps/share deploy`. Rotate a secret by repeating the `op inject | cf deploy`
-pipeline. Root `bun run deploy` deploys only the web app.
+pipeline.
 
 After the dotfiles refresh, run `mk artifacts share <project>/<slug> --public` or
 `--pin` from the M5/Soliton and open the result. No Soliton Cloudflare credential or

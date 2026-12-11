@@ -1,15 +1,15 @@
 // Checks the built site, after `vite build`: every page is there with the theme script first in its head, the
 // served words hold the rules (no em dash, no private host, no prose lifted from the surface contract), every
 // raster says where it came from, the registry is complete and serves every published snapshot byte for byte, init
-// points at the base it was built for, the deploy stamp is HEAD, the mock pages compose registry components only, and
+// points at the base it was built for, the deploy stamp is the commit built, the mock pages compose registry components only, and
 // the pages rendered the registry's payloads as served, including every document partial.
 // Prints each failure and exits 1 on any. CHECK_BUILD_OUT and CHECK_BUILD_VERSIONS point it at another client output
 // and another versions/ tree, for a negative control on a copy.
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { deploySha, git } from "./stamp-deploy.mjs";
 
 const app = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = join(app, "../../packages/superthread");
@@ -277,11 +277,7 @@ else {
 
 // 7. the deploy stamp is the commit built
 const stamp = join(out, "api/deploy.json");
-// A Workers Builds run without a commit (a deploy hook or a manual build) sets the branch name here.
-const builds = process.env.WORKERS_CI_COMMIT_SHA ?? "";
-const head = /^[0-9a-f]{40}$/.test(builds)
-  ? builds
-  : execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const head = deploySha(process.env, git);
 if (!existsSync(stamp)) fail("deploy stamp", "api/deploy.json is missing");
 else if (JSON.parse(readFileSync(stamp, "utf8")).sha !== head) fail("deploy stamp", `api/deploy.json is not ${head}`);
 else done("deploy stamp", head.slice(0, 12));

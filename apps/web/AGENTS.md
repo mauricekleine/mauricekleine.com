@@ -11,15 +11,13 @@ bun install
 bun run dev
 bun run build
 bun run test
-(cd apps/web && cf deploy --prebuilt --dry-run)
-bun run deploy
 ```
 
-Workers Builds deploys the Worker in the Superthread account after every merge to `main`: `bun install --frozen-lockfile && bun run build`, then `bun run deploy`. `apps/web/cloudflare.config.ts` configures the Worker; the Vite plugin loads it through `experimental.newConfig` and writes cf's build output to `apps/web/.cloudflare/output/v0/`, which `cf deploy --prebuilt` uploads. The Worker keeps the name `mauricekleine-com`, its four custom domains, and its existing compatibility date. `nodejs_compat` is required by TanStack Start's Node stream and async hooks imports.
+Wolkie builds and deploys the site after every merge to `main`, as the root `wolkie.toml` configures: `bun run build`, then `src/wolkie-server.ts` serves it on Node. The build runs through the Cloudflare Vite plugin, which loads `apps/web/cloudflare.config.ts` through `experimental.newConfig`, prerenders every page through the server entry `src/server.ts`, and writes cf's build output to `apps/web/.cloudflare/output/v0/`. `src/wolkie-server.ts` serves the assets from that output with the `_headers` rules and Cloudflare's static asset handling (`auto-trailing-slash` HTML, the 404 page), passes every request through `handleSiteRequest` in `src/server-behavior.ts`, and adds the security headers. `tools/test-wolkie-server.mjs` tests it. `nodejs_compat` is required by TanStack Start's Node stream and async hooks imports.
 
 ## Pages and assets
 
-`src/routes/` defines `/`, `/about`, `/essays`, `/essays/$slug`, and `/404`. Vite prerenders all of them to `dist/client/*.html`; essay paths come from `content/essays/*.md`. The 404 HTML is served for unknown paths through Cloudflare static assets. `src/routes/__root.tsx` renders the shared document, `<main>`, and browser scripts. `src/pages/` holds home, about, essays index, and 404 as JSX. `src/components.tsx` holds the shared page structures, including the framed split home opener with `@mk/plate` and the stock-first `sheet-head` opener for inner pages. `src/seo.ts` builds route heads from typed data through TanStack Router `head()`. `src/assets.ts` holds the version on the `style.css` URL, which browsers keep for a day; change it whenever the stylesheet changes.
+`src/routes/` defines `/`, `/about`, `/essays`, `/essays/$slug`, and `/404`. Vite prerenders all of them to `dist/client/*.html`; essay paths come from `content/essays/*.md`. The 404 HTML is served for unknown paths. `src/routes/__root.tsx` renders the shared document, `<main>`, and browser scripts. `src/pages/` holds home, about, essays index, and 404 as JSX. `src/components.tsx` holds the shared page structures, including the framed split home opener with `@mk/plate` and the stock-first `sheet-head` opener for inner pages. `src/seo.ts` builds route heads from typed data through TanStack Router `head()`. `src/assets.ts` holds the version on the `style.css` URL, which browsers keep for a day; change it whenever the stylesheet changes.
 
 `content/essays/<slug>.md` is the single essay source. Frontmatter contains data such as title, dates, social URLs, cover and image dimensions, and the five historical inline link targets that the public Markdown twin leaves unlinked. The body is the canonical public Markdown, byte for byte. `src/essay-markdown.tsx` renders it with React Markdown and GFM. `src/essay-content.ts` derives essay order from date and applies narrow render-only fixes for legacy Markdown syntax. The same source produces each public essay `.md` twin.
 
@@ -37,7 +35,7 @@ python3 apps/web/tools/sync-essays.py
 
 The home and essays index lists read the new frontmatter automatically. Essay navigation follows date order; `link-essays.py` checks and reports that order. The sync tool updates the essay lists in `public/index.md` and `public/essays.md`. Then run `bun run build` and `bun run test`.
 
-The signup routes use Worker secrets `RESEND_API_KEY`, `RESEND_SEGMENT_ID`, `TURNSTILE_SECRET`, and `SUBSCRIBE_SECRET`, declared with `bindings.secret()` so `cf deploy` fails if one is missing. Change them with `cf workers secrets bulk` or `cf workers versions create --secrets-file`; `cf workers secrets update` deletes every other secret (cloudflare/cf#96). `src/server-behavior.ts` contains the HTTP behavior. `/mcp` uses the official TypeScript SDK v2 `McpServer` and `createMcpHandler` for 2026-07-28 and stateless 2025 clients. Keep the 301 apex redirect, the mk.wtf short links and buttons routes, Markdown negotiation, MCP tools, signup, alias redirects, and `_headers` semantics intact.
+The signup routes use the secrets `RESEND_API_KEY`, `RESEND_SEGMENT_ID`, `TURNSTILE_SECRET`, and `SUBSCRIBE_SECRET`, which `src/wolkie-server.ts` reads from the environment Wolkie provides. `src/server-behavior.ts` contains the HTTP behavior. `/mcp` uses the official TypeScript SDK v2 `McpServer` and `createMcpHandler` for 2026-07-28 and stateless 2025 clients. Keep the 301 apex redirect, the mk.wtf short links and buttons routes, Markdown negotiation, MCP tools, signup, alias redirects, and `_headers` semantics intact.
 
 ## mk.wtf short links
 

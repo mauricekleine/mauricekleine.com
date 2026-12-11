@@ -1,6 +1,6 @@
 # superthread.mauricekleine.com
 
-`apps/superthread/` is the superthread design system's site and the home of v2: a TanStack Start app on Workers that renders the `@mk` registry's items as the registry serves them and serves the registry under `/r`, beside the faces (`/fonts/`), the ship marks (`/marks/`) and the plates it prints (`/texture/`). Its pages are the overview, the foundations (colour, type, space, motion, marks, texture), `/icons` for mark downloads, a page for every item, three mock app pages built only from the items, and `/install`. The Worker is `superthread`.
+`apps/superthread/` is the superthread design system's site and the home of v2: a TanStack Start app on Wolkie that renders the `@mk` registry's items as the registry serves them and serves the registry under `/r`, beside the faces (`/fonts/`), the ship marks (`/marks/`) and the plates it prints (`/texture/`). Its pages are the overview, the foundations (colour, type, space, motion, marks, texture), `/icons` for mark downloads, a page for every item, three mock app pages built only from the items, and `/install`. Its Wolkie app is `superthread`.
 
 ## Commands
 
@@ -15,12 +15,12 @@ bun apps/superthread/tools/shoot.ts --base http://127.0.0.1:3001 --tag <name>
 bun apps/superthread/tools/shoot.ts --focus --base http://127.0.0.1:3001 --tag <name>
 ```
 
-`build:superthread` stamps `public/api/deploy.json`, regenerates the v2 CSS in `packages/superthread`, writes the registry into `public/r/`, writes every item's files from those payloads into `.payload/` (`tools/payload.mjs`; all three gitignored), then runs the app's `build`: `vite build`, `bun --check` and `tools/check-build.mjs`. The Vite config generates the mark PNGs, zips and `public/marks/DOWNLOADS.json` before build and dev; all are gitignored. A build renders the items from `.payload/`, so each page shows the bytes an app installs; `dev:superthread` writes it too, but dev renders the item sources so an edit reloads at once. The build output is `.cloudflare/output/v0/workers/default/assets`. `SUPERTHREAD_BASE_URL` changes the `@mk` URL in `r/init.json` and nothing else. `deploy:superthread` deploys that output; Workers Builds runs it after a merge to `main` that touches `apps/superthread/`, `packages/superthread/`, `package.json` or `bun.lock`.
+`build:superthread` stamps `public/api/deploy.json`, regenerates the v2 CSS in `packages/superthread`, writes the registry into `public/r/`, writes every item's files from those payloads into `.payload/` (`tools/payload.mjs`; all three gitignored), then runs the app's `build`: `vite build`, `bun --check` and `tools/check-build.mjs`. The Vite config generates the mark PNGs, zips and `public/marks/DOWNLOADS.json` before build and dev; all are gitignored. A build renders the items from `.payload/`, so each page shows the bytes an app installs; `dev:superthread` writes it too, but dev renders the item sources so an edit reloads at once. The build output is `.cloudflare/output/v0/workers/default/assets`. `SUPERTHREAD_BASE_URL` changes the `@mk` URL in `r/init.json` and nothing else. Wolkie builds the site after every merge to `main`, as `wolkie.toml` configures, and `src/wolkie-server.ts` serves that output on Node with the HTTP behaviour in `src/server-behavior.ts`; `tools/test-wolkie-server.mjs` tests it. The build stamps the `WOLKIE_COMMIT_SHA` Wolkie sets.
 
 ## Layout
 
 - `src/site/nav.ts` is the nav tree and the prerender list. A page that is not in it is not built.
-- `src/routes/__root.tsx` renders the document: `HeadContent`, then the `Shell` (docs) or `AppShell` (mock pages) the nav entry names. The Worker (`src/server.ts`) puts the theme script first in `<head>`, ahead of what React hoists there.
+- `src/routes/__root.tsx` renders the document: `HeadContent`, then the `Shell` (docs) or `AppShell` (mock pages) the nav entry names. The server entry (`src/server.ts`), which the build prerenders every page through, puts the theme script first in `<head>`, ahead of what React hoists there.
 - `src/site/` holds the shell (masthead, search, nav, aside, mode control) and the content blocks pages share: `PageHead`, `Section`, `CodePatch`, `InstallLine`, `CropMarks`, `Plate`, `ModePair`, `Swatch` and `Caption`.
 - `src/styles/app.css` imports Tailwind, shadcn's `tailwind.css`, the v2 site CSS and one stylesheet per area. Its `data-demo` variants let a static specimen print a real state (`data-demo="focus"`, `"hover"` and the rest) from the item's own classes.
 - Items come through the `@/components/superthread` alias. Fix an item in `packages/superthread/items/`, never in the site.
@@ -33,12 +33,12 @@ bun apps/superthread/tools/shoot.ts --focus --base http://127.0.0.1:3001 --tag <
 - `.impeccable/surfaces/apps-superthread-src-routes-index-tsx.md` is the surface contract. Read it; never copy its text into source, markup or anything served. `check-build` fails on any 8-word run of its prose.
 - The mode never flashes: the inline script from `@mk/theme` sets the mode class, `data-theme` and `data-theme-choice` on `<html>` before anything paints, and the mode control's pressed look reads `data-theme-choice` from CSS. `packages/superthread/test/theme.test.ts` and `check-build` hold this.
 - A field's box owns its focus: one 2 px edge inside the box, in `--primary` (`--error` when invalid), and no ring on the control. `tools/shoot.ts --focus` with `tools/focus_frames.py` proves it on every field page and the masthead search.
-- Fonts come from `/fonts/` through the Worker (`src/server-behavior.ts`): OFL faces to anyone, Supreme and Erode only to Maurice's own origins and localhost. The pinned snapshots under `/r/v/*` reach it first too: a file that exists keeps for a year, immutable, and a miss gets the 404 page with `no-store`. `public/_headers` sets no cache or CORS header on either path. `tools/test-worker.mjs` covers each case.
+- Fonts come from `/fonts/` through the server (`src/server-behavior.ts`): OFL faces to anyone, Supreme and Erode only to Maurice's own origins and localhost. The pinned snapshots under `/r/v/*` reach it first too: a file that exists keeps for a year, immutable, and a miss gets the 404 page with `no-store`. `public/_headers` sets no cache or CORS header on either path. `tools/test-worker.mjs` covers each case.
 
 ## Checks
 
 - `build` ends in `tools/check-build.mjs`, which lists its nine checks at the top: every page prerendered with the theme script first, the served words, the contract's prose, provenance, plates, the registry against the snapshots in `PUBLISHED_VERSIONS` and its base, the deploy stamp, the mock pages' imports, and `.payload/` against the served payloads. A failure names the file; fix that file. A new snapshot version goes into `PUBLISHED_VERSIONS` in the change that cuts it.
-- `test` runs `tools/test-worker.mjs` (the Worker's headers and font origins), `bun test src`, `tools/check-fonts.mjs` (`public/fonts/` against `packages/superthread/fonts.ts`) and `build.py verify` over `public/texture/`.
+- `test` runs `tools/test-worker.mjs` (the server's headers and font origins), `tools/test-wolkie-server.mjs` (the Wolkie server), `bun test src tools/stamp-deploy.test.mjs`, `tools/check-fonts.mjs` (`public/fonts/` against `packages/superthread/fonts.ts`) and `build.py verify` over `public/texture/`.
 - `tools/shoot.ts --focus` shoots each field on the field pages and the masthead search at rest, after Tab, after a click and after typing, in both modes at 2x. `tools/focus_frames.py` counts the frames in each crop, and the run exits 1 when any field fails.
 - The clean room can install from a built site instead of a local registry build. Build with the preview's base, serve it, run the clean room against it, then rebuild:
 
@@ -63,7 +63,7 @@ bun apps/superthread/tools/shoot.ts --focus --base http://127.0.0.1:3001 --tag <
 - Change a snapshot under `packages/superthread/versions/` once it is on main.
 - Copy the surface contract's prose, or print a private host, a client's name or real data on any page.
 - Load fonts at runtime from Fontshare or Google; the faces are served from `/fonts/`.
-- Add a domain, change the Workers Builds trigger or deploy by hand. Those are Maurice's steps.
+- Add a domain or change the Wolkie app. Those are Maurice's steps.
 
 ## Shots
 

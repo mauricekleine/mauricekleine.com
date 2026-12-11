@@ -138,7 +138,7 @@ It serves the `@mk` registry beside the pages. Init maps `@mk` to `https://super
 
 fleet apps pin `@mk` to `https://superthread.mauricekleine.com/r/v/<version>/{name}.json`. their fleet rails load marks from `https://superthread.mauricekleine.com/marks` by default.
 
-`apps/superthread/` holds the site. From the repo root, `bun run dev:superthread` serves it on port 3001, `bun run build:superthread` builds it with the registry, and `bun run deploy:superthread` deploys it. `apps/superthread/AGENTS.md` has the rest.
+`apps/superthread/` holds the site. From the repo root, `bun run dev:superthread` serves it on port 3001, and `bun run build:superthread` builds it with the registry; Wolkie deploys it after every merge to `main`. `apps/superthread/AGENTS.md` has the rest.
 
 ## Where things live
 
