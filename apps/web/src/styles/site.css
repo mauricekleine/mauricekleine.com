@@ -801,6 +801,36 @@
     display: none;
     font: 400 12px/20px var(--font-mono);
   }
+  .mk-foot-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+  .mk-foot .mk-foot-wolkie {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--foreground);
+    font-size: var(--text-summary);
+    line-height: var(--text-summary--line-height);
+    text-decoration-line: none;
+  }
+  .mk-foot .mk-foot-wolkie svg {
+    flex: none;
+  }
+  .mk-foot .mk-foot-wolkie span {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  @media (hover: hover) {
+    .mk-foot .mk-foot-wolkie:hover {
+      color: var(--first);
+      text-decoration-line: none;
+    }
+  }
   .essay-nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
