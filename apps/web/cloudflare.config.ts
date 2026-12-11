@@ -1,5 +1,5 @@
-// mauricekleine.com as a TanStack Start worker with static assets.
-// deploy with: bun run deploy (cf deploy --prebuilt from apps/web)
+// The Cloudflare Vite plugin builds mauricekleine.com from this config: it prerenders every page through
+// src/server.ts and writes cf's build output, whose assets src/wolkie-server.ts serves on Wolkie.
 import { bindings, defineConfig } from "cf/config";
 
 export default defineConfig({
@@ -24,7 +24,7 @@ export default defineConfig({
     domains: ["www.mauricekleine.com", "mauricekleine.com", "mk.wtf", "www.mk.wtf"],
     env: {
       ASSETS: bindings.assets(),
-      // signup secrets; declared so a deploy fails instead of shipping without them
+      // signup secrets; on Wolkie, src/wolkie-server.ts reads them from the environment
       RESEND_API_KEY: bindings.secret(),
       RESEND_SEGMENT_ID: bindings.secret(),
       SUBSCRIBE_SECRET: bindings.secret(),

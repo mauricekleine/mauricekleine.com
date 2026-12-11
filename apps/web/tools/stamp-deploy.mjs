@@ -3,13 +3,24 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
-// A Workers Builds run without a commit (a deploy hook or a manual build) sets the branch name here.
-const builds = process.env.WORKERS_CI_COMMIT_SHA ?? "";
-const sha = /^[0-9a-f]{40}$/.test(builds)
-  ? builds
-  : execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error("build commit is not a full SHA");
+// Records the commit a build comes from at /api/deploy.json, so deploy:verify can check what production runs.
+// A Wolkie build takes the full SHA Wolkie sets in WOLKIE_COMMIT_SHA; a local build takes HEAD.
+const fullSha = /^[0-9a-f]{40}$/;
 
-const directory = resolve(dirname(fileURLToPath(import.meta.url)), "../public/api");
-await mkdir(directory, { recursive: true });
-await writeFile(resolve(directory, "deploy.json"), `${JSON.stringify({ sha })}\n`);
+/**
+ * @param {Record<string, string | undefined>} env
+ * @param {(...args: string[]) => string} git
+ */
+export function deploySha(env, git) {
+  const sha = env.WOLKIE_COMMIT_SHA || git("rev-parse", "HEAD");
+  if (!fullSha.test(sha)) throw new Error("build commit is not a full SHA");
+  return sha;
+}
+
+export const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
+
+if (import.meta.main) {
+  const directory = resolve(dirname(fileURLToPath(import.meta.url)), "../public/api");
+  await mkdir(directory, { recursive: true });
+  await writeFile(resolve(directory, "deploy.json"), `${JSON.stringify({ sha: deploySha(process.env, git) })}\n`);
+}

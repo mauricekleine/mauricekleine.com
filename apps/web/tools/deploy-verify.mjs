@@ -6,13 +6,12 @@ function git(...args) {
 }
 
 const SHARE_PATHS = ["apps/share", "packages/superthread", "package.json", "bun.lock"];
-const SUPERTHREAD_PATHS = ["apps/superthread", "packages/superthread", "package.json", "bun.lock"];
 
-async function waitFor(worker, deadline, timeout) {
+async function waitFor(site, deadline, timeout) {
   let observed;
   while (true) {
     try {
-      const response = await fetch(`${worker.url}?verify=${Date.now()}`, {
+      const response = await fetch(`${site.url}?verify=${Date.now()}`, {
         headers: { "cache-control": "no-cache" },
         signal: AbortSignal.timeout(10_000),
       });
@@ -21,8 +20,8 @@ async function waitFor(worker, deadline, timeout) {
         observed = `live SHA ${sha ?? "missing"}`;
         if (/^[0-9a-f]{40}$/.test(sha)) {
           if (!git("cat-file", "-e", `${sha}^{commit}`).ok) git("fetch", "--quiet", "origin", "main");
-          if (git("merge-base", "--is-ancestor", worker.target, sha).ok) {
-            process.stdout.write(`${worker.name} Worker ${sha} contains ${worker.target}.\n`);
+          if (git("merge-base", "--is-ancestor", site.target, sha).ok) {
+            process.stdout.write(`${site.name} ${sha} contains ${site.target}.\n`);
             return;
           }
         }
@@ -30,7 +29,7 @@ async function waitFor(worker, deadline, timeout) {
     } catch (error) {
       observed = `live signal unavailable: ${error instanceof Error ? error.message : String(error)}`;
     }
-    if (Date.now() >= deadline) throw new Error(`${worker.name} Worker timed out after ${timeout}s; ${observed}`);
+    if (Date.now() >= deadline) throw new Error(`${site.name} timed out after ${timeout}s; ${observed}`);
     await new Promise((resolve) => setTimeout(resolve, Math.min(15_000, deadline - Date.now())));
   }
 }
@@ -53,20 +52,21 @@ try {
     throw new Error(`${target} is not a commit on origin/main`);
   }
 
-  // artifact-share and the superthread site change only with their paths, so each must
-  // contain the newest commit at or before the target that touched them.
-  const workers = [{ name: "Web", url: "https://www.mauricekleine.com/api/deploy.json", target }];
-  for (const [name, url, paths] of [
-    ["Share", "https://share.mauricekleine.com/_health", SHARE_PATHS],
-    ["Superthread", "https://superthread.mauricekleine.com/api/deploy.json", SUPERTHREAD_PATHS],
-  ]) {
-    const change = git("log", "-1", "--format=%H", target, "--", ...paths);
-    if (!change.ok) throw new Error(`could not read ${name.toLowerCase()} history: ${change.error}`);
-    if (change.output) workers.push({ name, url, target: change.output });
+  // Wolkie builds the web and superthread sites on every merge, so each must contain the target. Workers Builds
+  // deploys the share Worker only when its paths change, so it must contain the newest commit at or before the
+  // target that touched them.
+  const sites = [
+    { name: "Web (Wolkie)", url: "https://www.mauricekleine.com/api/deploy.json", target },
+    { name: "Superthread (Wolkie)", url: "https://superthread.mauricekleine.com/api/deploy.json", target },
+  ];
+  const share = git("log", "-1", "--format=%H", target, "--", ...SHARE_PATHS);
+  if (!share.ok) throw new Error(`could not read share history: ${share.error}`);
+  if (share.output) {
+    sites.push({ name: "Share Worker", url: "https://share.mauricekleine.com/_health", target: share.output });
   }
 
   const deadline = Date.now() + timeout * 1000;
-  for (const worker of workers) await waitFor(worker, deadline, timeout);
+  for (const site of sites) await waitFor(site, deadline, timeout);
 } catch (error) {
   process.stderr.write(
     `deploy:verify: ${String(error instanceof Error ? error.message : error).replace(/\s+/g, " ")}\n`,
