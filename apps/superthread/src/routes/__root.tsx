@@ -10,12 +10,14 @@ import appCss from "../styles/app.css?url";
 
 const description =
   "Superthread is Maurice's design system: light and dark tokens, four typefaces, a mark for each ship and the branded shadcn components his apps install from one registry.";
+const canonicalOrigin = "https://superthread.mauricekleine.com";
 
 export const Route = createRootRoute({
   head: ({ matches }) => {
     // a path the router does not know leaves only the root match, flagged not found
     const lost = matches.some((match) => match._notFound || match.status === "notFound");
     const entry = lost ? notFound : entryFor(matches.at(-1)?.pathname ?? "/");
+    const noindex = lost || entry.path === "/404" || entry.section === "Mock pages";
     return {
       meta: [
         { charSet: "utf-8" },
@@ -23,6 +25,7 @@ export const Route = createRootRoute({
         { title: entry.path === "/" ? "superthread" : `${entry.title} · superthread` },
         { name: "description", content: description },
         { name: "color-scheme", content: "light dark" },
+        ...(noindex ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       ],
       links: [
         // the faces the first view prints, from the one delivery the tokens item uses too
@@ -36,6 +39,7 @@ export const Route = createRootRoute({
             crossOrigin: "anonymous" as const,
           })),
         { rel: "stylesheet", href: appCss },
+        ...(!noindex ? [{ rel: "canonical", href: `${canonicalOrigin}${entry.path}` }] : []),
         { rel: "icon", type: "image/svg+xml", href: "/marks/superthread/superthread.svg" },
         {
           rel: "icon",

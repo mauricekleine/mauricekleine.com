@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { prerenderPaths } from "./src/site/nav.ts";
 import { generateMarkDownloads } from "./tools/mark-downloads.ts";
+import { generateSitemap } from "./tools/sitemap.ts";
 
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -42,6 +43,7 @@ const items = (command: "build" | "serve") => {
 
 // Vite copies public/ into the asset output for build and serves it directly in dev. Generate before either.
 generateMarkDownloads(local("./public/marks"));
+generateSitemap(local("./public/sitemap.xml"));
 
 export default defineConfig(({ command }) => ({
   define: {

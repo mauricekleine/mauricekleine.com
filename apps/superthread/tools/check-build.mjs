@@ -13,7 +13,7 @@ import { deploySha, git } from "./stamp-deploy.mjs";
 
 const app = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = join(app, "../../packages/superthread");
-const { prerenderPaths } = await import("../src/site/nav.ts");
+const { nav, prerenderPaths } = await import("../src/site/nav.ts");
 const { themeScript } = await import("../../../packages/superthread/items/lib/theme.ts");
 const { catalog } = await import("../../../packages/superthread/items/catalog.ts");
 
@@ -327,6 +327,45 @@ done("mock imports", `${mocks.length} pages`);
     }
     done("doc preview", `${sections.length} partials`);
   }
+}
+
+// 10. crawl surface: robots.txt, sitemap.xml without mock pages, canonicals on indexable pages, noindex on mock pages
+{
+  const robotsFile = join(out, "robots.txt");
+  const sitemapFile = join(out, "sitemap.xml");
+  if (!existsSync(robotsFile)) fail("crawl", "robots.txt is missing");
+  else {
+    const robots = readFileSync(robotsFile, "utf8");
+    if (!robots.includes("Sitemap: https://superthread.mauricekleine.com/sitemap.xml"))
+      fail("crawl", "robots.txt does not declare sitemap.xml");
+  }
+  const indexable = nav.filter((entry) => entry.section !== "Mock pages");
+  const mockEntries = nav.filter((entry) => entry.section === "Mock pages");
+  if (!existsSync(sitemapFile)) fail("crawl", "sitemap.xml is missing");
+  else {
+    const sitemap = readFileSync(sitemapFile, "utf8");
+    const base = (process.env.SUPERTHREAD_BASE_URL || "https://superthread.mauricekleine.com").replace(/\/+$/, "");
+    for (const entry of indexable) {
+      if (!sitemap.includes(`<loc>${base}${entry.path}</loc>`)) fail("crawl", `sitemap.xml is missing ${entry.path}`);
+    }
+    for (const entry of mockEntries) {
+      if (sitemap.includes(`<loc>${base}${entry.path}</loc>`))
+        fail("crawl", `sitemap.xml must not include mock page ${entry.path}`);
+    }
+    if (sitemap.includes("/404</loc>")) fail("crawl", "sitemap.xml must not include /404");
+  }
+  for (const entry of indexable) {
+    const html = readFileSync(join(out, htmlFor(entry.path)), "utf8");
+    const want = `href="https://superthread.mauricekleine.com${entry.path}"`;
+    if (!html.includes('rel="canonical"') || !html.includes(want))
+      fail("crawl", `${entry.path} is missing canonical link ${want}`);
+  }
+  for (const entry of mockEntries) {
+    const html = readFileSync(join(out, htmlFor(entry.path)), "utf8");
+    if (!html.includes('name="robots" content="noindex, nofollow"'))
+      fail("crawl", `${entry.path} is missing noindex meta`);
+  }
+  done("crawl surface", `${indexable.length} sitemap URLs, ${mockEntries.length} noindexed mock pages`);
 }
 
 if (failures.length > 0) {

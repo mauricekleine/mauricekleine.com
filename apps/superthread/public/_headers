@@ -24,3 +24,5 @@
   Cache-Control: public, max-age=31536000, immutable
 /api/deploy.json
   Cache-Control: no-store
+/mock/*
+  X-Robots-Tag: noindex, nofollow
