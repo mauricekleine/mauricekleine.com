@@ -12,9 +12,7 @@
  *     --palette orbit-cobalt \
  *     --out cover.webp
  */
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { writeFileSync } from "node:fs";
 import { pressWovenPrint } from "./weave.ts";
 
 export const PALETTES: Record<string, string> = {
@@ -125,7 +123,7 @@ if (import.meta.main) {
   if (!subject || !out || flags.has("help")) {
     console.error(
       [
-        "Usage: GEMINI_API_KEY=... bun scripts/art.ts --subject \"<concept>\" --out <cover.webp> [--palette plum-amber] [--aspect 16:9] [--width 1440] [--height 810] [--pitch 5.0] [--seed 17] [--raw-out raw.png] [--model gemini-2.5-flash-image]",
+        "Usage: GEMINI_API_KEY=... bun scripts/art.ts --subject \"<concept>\" --out <cover.webp> [--palette plum-amber] [--aspect 16:9] [--width 1440] [--height 810] [--pitch 5.0] [--seed 17] [--raw-out <painting.png>] [--model gemini-2.5-flash-image]",
         `Palettes: ${Object.keys(PALETTES).join(", ")}`,
       ].join("\n")
     );
@@ -172,13 +170,10 @@ if (import.meta.main) {
   const prompt = buildPrompt(subject, paletteDesc, aspect);
   const rawBuf = await generateRawImage(prompt, apiKey, model, aspect);
 
-  const tmpDir = mkdtempSync(join(tmpdir(), "superthread-art-"));
-  const rawPath = args.get("raw-out") ?? join(tmpDir, "raw.png");
-  try {
-    writeFileSync(rawPath, rawBuf);
-    const pressed = pressWovenPrint({ src: rawPath, out, width, height, pitch, seed, quality });
-    console.log(`Generated (${model}) + pressed ${pressed.width}x${pressed.height} -> ${out}`);
-  } finally {
-    rmSync(tmpDir, { recursive: true, force: true });
-  }
+  const rawExt = rawBuf[0] === 0xff && rawBuf[1] === 0xd8 ? "jpg" : "png";
+  const rawPath = args.get("raw-out") ?? `${out.replace(/\.[^./]+$/, "")}.raw.${rawExt}`;
+  writeFileSync(rawPath, rawBuf);
+  const pressed = pressWovenPrint({ src: rawPath, out, width, height, pitch, seed, quality });
+  console.log(`Generated (${model}) + pressed ${pressed.width}x${pressed.height} -> ${out}`);
+  console.log(`Unscreened painting -> ${rawPath}`);
 }
