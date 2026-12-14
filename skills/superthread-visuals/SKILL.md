@@ -29,7 +29,7 @@ Every bespoke illustration lives in Superthread's space vocabulary (Orbit, Quant
 
 ## Generate and press woven prints
 
-Both scripts run with Bun and `ffmpeg` (zero npm dependencies).
+The scripts run with Bun and `ffmpeg` (zero npm dependencies).
 
 ```sh
 # 1. Generate bespoke surrealist-cosmic artwork via GEMINI_API_KEY and press it into a lean WebP
@@ -51,9 +51,20 @@ Key flags:
 - `--width`, `--height`: target dimensions (center-cropped cleanly with Lanczos scaling).
 - `--quality`: WebP quality (default `86`).
 - `--model` (`art.ts`): Gemini image model (default `gemini-2.5-flash-image`; also supports other `:generateContent` or `imagen-*` models when enabled).
-- `--raw-out` (`art.ts`): optionally keep the unscreened painting alongside the pressed print.
+- `--raw-out` (`art.ts`): where to keep the unscreened painting (default `<out>.raw.png` beside the pressed print).
 
 Place the pressed print inside any `@mk/doc` opener using `<img class="opener-art" src="data:image/webp;base64,..." alt="" />` inside `.opener-plate`, `.opener-poster-media`, or `.opener-banner-media`.
+
+### Keep the unscreened painting
+
+The woven print is the only image an artifact embeds, so the painting behind it survives only if you keep it. Keep the unscreened file from whichever tool generated it, and once the artifact is published, add it to the header artwork gallery (`superthread/header-artwork-raw`, https://artifacts.mauricekleine.com/superthread/header-artwork-raw/) and publish the gallery:
+
+```sh
+bun scripts/gallery.ts --raw cover.raw.png --title "Doorway to a daylight sky" --artifact personal/technology-manifesto
+mk artifacts publish "$(mk artifacts path superthread/header-artwork-raw)"
+```
+
+`--title` is a short sentence-case name for the painting; `--artifact` is the `project/slug` it heads. The script embeds the file byte for byte, newest first, and replaces the painting when the same artifact is added again. The link label defaults to that artifact's title from the local store (`--label` overrides it), and `--date YYYY-MM-DD` defaults to today. On the M5, run `mk artifacts pull superthread/header-artwork-raw` first.
 
 ## Live woven plates (`@mk/plate` and `scripts/plate.ts`)
 
