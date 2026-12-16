@@ -1,5 +1,7 @@
 # mauricekleine.com
 
+[![Hosted on Wolkie](https://wolkie.app/badge.svg)](https://wolkie.app)
+
 Maurice Kleine's public identity monorepo: the site at [mauricekleine.com](https://www.mauricekleine.com), the superthread design system, and its public `superthread-design` skill.
 
 - `apps/web`: the site (TanStack Start, served on Wolkie)
