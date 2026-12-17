@@ -876,6 +876,37 @@ describe("the layers rendered", () => {
     expect(named('[data-testid="own"]')).toEqual(["Fleet alerts"]);
   });
 
+  test("the toast viewport stacks above z-50 modal overlays", async () => {
+    const manager = toastItem.createToastManager();
+    await client(
+      <>
+        <dialogItem.Dialog defaultOpen>
+          <dialogItem.DialogContent>
+            <dialogItem.DialogTitle>confirm action</dialogItem.DialogTitle>
+          </dialogItem.DialogContent>
+        </dialogItem.Dialog>
+        <toastItem.Toaster toastManager={manager} timeout={0} />
+      </>,
+    );
+    await act(async () => {
+      manager.add({ title: "saved", type: "success" });
+    });
+
+    const toastViewport = document.body.querySelector('[data-slot="toast-viewport"]')!;
+    const overlay = document.body.querySelector('[data-slot="dialog-overlay"]')!;
+    const dialog = document.body.querySelector('[data-slot="dialog-content"]')!;
+
+    const zIndexOf = (el: Element) => {
+      const token = classesOf(el).find((cls) => /^z-(?:\d+|\[\d+\])$/.test(cls));
+      return token ? Number(token.replace(/^z-\[?(\d+)\]?$/, "$1")) : Number.NaN;
+    };
+
+    expect(classesOf(toastViewport)).toContain("z-100");
+    expect(classesOf(toastViewport)).not.toContain("z-50");
+    expect(zIndexOf(toastViewport)).toBeGreaterThan(zIndexOf(overlay));
+    expect(zIndexOf(toastViewport)).toBeGreaterThan(zIndexOf(dialog));
+  });
+
   test("the rail takes a className on the wrapper that paints the ground, merged with its own", () => {
     const wrapper = server(<FleetRail current="orbit" className="st-frame min-h-0" />).querySelector(
       '[data-mk="fleet-rail"]',

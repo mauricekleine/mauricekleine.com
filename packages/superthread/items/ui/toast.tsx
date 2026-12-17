@@ -46,7 +46,7 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
       data-slot="toast-viewport"
       aria-label="Notifications"
       className={cn(
-        "pointer-events-none fixed right-4 bottom-4 z-50 w-full max-w-[420px]",
+        "pointer-events-none fixed right-4 bottom-4 z-100 w-full max-w-[420px]",
         "[@media(max-width:600px)]:inset-x-3 [@media(max-width:600px)]:top-[calc(12px+env(safe-area-inset-top,0px))] [@media(max-width:600px)]:bottom-auto [@media(max-width:600px)]:w-auto [@media(max-width:600px)]:max-w-none",
         className,
       )}
