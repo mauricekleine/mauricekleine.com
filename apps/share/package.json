@@ -16,6 +16,6 @@
     "esbuild": "~0.28.1",
     "miniflare": "5.20260930.0-alpha",
     "typescript": "7.0.2",
-    "vite": "~8.3.1"
+    "vite": "~8.3.7"
   }
 }
