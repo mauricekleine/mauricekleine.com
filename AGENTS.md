@@ -14,7 +14,7 @@ Wolkie serves the web and superthread sites. Its GitHub App builds both on every
 
 After a merge, run `bun run deploy:verify <merged-sha>` to wait for the build-stamped SHAs: the web and superthread sites' `/api/deploy.json` and, when the merge's history touches its paths, the share Worker's `/_health`.
 
-The pre-commit hook runs `bun fmt --staged` with the pinned Bun release, then `bun-canary lint --staged` when the canary is installed (dotfiles supplies it). Lint is still canary-only. `[fmt]` in `bunfig.toml` sets the style and ignored paths. Run `bun fmt` or `bun-canary lint` by hand for the whole repo.
+The pre-commit hook runs `bun fmt --staged`, then `bun lint --staged`, with the pinned Bun release. `[fmt]` in `bunfig.toml` sets the style and ignored paths. Run `bun fmt` or `bun lint` by hand for the whole repo.
 
 Keep Maurice's voice understated and in natural sentence case. No em dashes in new copy.
 
