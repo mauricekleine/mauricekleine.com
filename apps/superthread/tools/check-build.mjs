@@ -55,6 +55,7 @@ const PUBLISHED_VERSIONS = [
   "2.16.2",
   "2.17.0",
   "2.17.1",
+  "2.17.2",
 ];
 
 // the client output: cf's build output, or Vite's own when the Cloudflare plugin writes there
