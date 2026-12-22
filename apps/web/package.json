@@ -35,7 +35,7 @@
     "@vitejs/plugin-react": "~6.1.1",
     "cf": "1.0.0-beta.18",
     "parse5": "~8.1.1",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vite": "~8.3.7"
   }
 }
