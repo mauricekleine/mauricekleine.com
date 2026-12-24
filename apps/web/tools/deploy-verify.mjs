@@ -67,6 +67,20 @@ try {
 
   const deadline = Date.now() + timeout * 1000;
   for (const site of sites) await waitFor(site, deadline, timeout);
+  for (const [source, target] of [
+    ["mauricekleine.com", "www.mauricekleine.com"],
+    ["mauricekleine-com.wolkie.dev", "www.mauricekleine.com"],
+    ["superthread.wolkie.dev", "superthread.mauricekleine.com"],
+  ]) {
+    const path = "/robots.txt?from=deploy&tag=a%2Fb";
+    const response = await fetch(`https://${source}${path}`, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (response.status !== 308 || response.headers.get("location") !== `https://${target}${path}`) {
+      throw new Error(`Expected ${source} to redirect directly to ${target} with the path and query intact`);
+    }
+  }
 } catch (error) {
   process.stderr.write(
     `deploy:verify: ${String(error instanceof Error ? error.message : error).replace(/\s+/g, " ")}\n`,

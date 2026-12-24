@@ -678,12 +678,6 @@ export async function handleSiteRequest(
     return handleMcp(request, env);
   }
 
-  // apex to www, handled here so the redirect lives in the repo
-  if (url.hostname === "mauricekleine.com") {
-    url.hostname = "www.mauricekleine.com";
-    return Response.redirect(url.toString(), 301);
-  }
-
   // superthread pages and assets live on their own host
   if (
     SITE_HOSTS.includes(url.hostname) &&
