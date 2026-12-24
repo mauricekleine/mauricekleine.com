@@ -111,17 +111,14 @@ test("a missing essay asset cannot inherit immutable caching", async () => {
   assert.equal(res.headers.get("cache-control"), "public, max-age=0, must-revalidate");
 });
 
-test("apex preserves the URL", async () => {
-  const assets = {
-    ASSETS: {
-      fetch: () => {
-        throw Error("unexpected asset lookup");
-      },
-    },
-  };
-  const apex = await worker.fetch(new Request("https://mauricekleine.com/about?from=x"), assets);
-  assert.equal(apex.status, 301);
-  assert.equal(apex.headers.get("location"), origin + "/about?from=x");
+test("the app passes bare domain requests through to assets with the query intact", async () => {
+  const request = new Request("https://mauricekleine.com/about?from=x");
+  const res = await worker.fetch(request, {
+    ASSETS: { fetch: async (req) => new Response(req.url) },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("location"), null);
+  assert.equal(await res.text(), request.url);
 });
 
 // --- essay signup: /subscribe and /subscribe/confirm ---
@@ -587,7 +584,7 @@ test("/superthread and its assets move to superthread.mauricekleine.com", async 
   }
   const apex = await worker.fetch(new Request("https://mauricekleine.com/superthread?ref=x"), noAssets);
   assert.equal(apex.status, 301);
-  assert.equal(apex.headers.get("location"), origin + "/superthread?ref=x");
+  assert.equal(apex.headers.get("location"), "https://superthread.mauricekleine.com/?ref=x");
 
   const assets = {
     ASSETS: { fetch: async (request) => new Response(`asset ${new URL(request.url).pathname}`) },

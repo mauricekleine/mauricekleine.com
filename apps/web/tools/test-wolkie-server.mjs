@@ -164,10 +164,10 @@ test("wolkie fetch serves pages, revalidation/304, alias 308s, Markdown, short l
     );
     assert.equal(postSubscribe.status, 400);
 
-    // Apex -> www redirect
     const apex = await fetchSite(new Request("https://mauricekleine.com/about"));
-    assert.equal(apex.status, 301);
-    assert.equal(apex.headers.get("location"), "https://www.mauricekleine.com/about");
+    assert.equal(apex.status, 200);
+    assert.equal(apex.headers.get("location"), null);
+    assert.equal(await apex.text(), "<!doctype html><h1>about</h1>");
 
     // mk.wtf buttons & short link
     const buttons = await fetchSite(new Request("https://mk.wtf/buttons"));
