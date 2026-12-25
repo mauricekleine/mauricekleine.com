@@ -4,7 +4,7 @@
 
 ## Operating posture
 
-Move fast on reversible site, visual, and copy bets. Slow down and verify thoroughly on public contracts, the share Worker, authentication, shared `@mk` registry releases, and published URLs. Search before building, fix root causes, verify the complete outcome, and leave every file you touch cleaner than you found it. Fix problems you notice instead of labeling them pre-existing.
+Move fast on reversible site, visual, and copy bets. Slow down and verify thoroughly on public contracts, the share Worker, authentication, shared `@mk` registry releases, and published URLs. Search before building, fix root causes, verify the complete outcome, and leave every file you touch cleaner than you found it. Fix in-scope problems you notice instead of labeling them pre-existing.
 
 Apply these design checks silently (never name them in prose, code, or reviews):
 
