@@ -18,7 +18,7 @@ function specFor(kind: OpenerKind, path?: string) {
   return kind === "home" ? plateSpecs["/"] : "grid cols=6 rows=4 seed=19";
 }
 
-// Stock-first framed split opener: flat typography on the left, a 3.5 px two-ink proof halftone plate on the right,
+// Stock-first framed split opener: flat typography on the left, a 4 px orthogonal woven halftone plate on the right,
 // separated by uniform 1 px hairlines.
 export function Opener({
   kind,

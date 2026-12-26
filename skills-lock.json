@@ -1,22 +1,23 @@
 {
-  "version": 1,
   "skills": {
-    "improve": {
-      "source": "shadcn/improve",
-      "sourceType": "github",
-      "skillPath": "skills/improve/SKILL.md",
-      "computedHash": "39a9358732dcff385e9e4d3e60b4547856f834e54a58b35e455aa9bd49928c13"
+    "mk-improve": {
+      "commit": "ba89ee53d23df79ac2d5036c0c3e5be1208bb50d",
+      "computedHash": "8c5419f47f346a2c43ea431a6fe4047fa9c3cc174398f85d4ad3d8f7ed7d7cb7",
+      "skillPath": "skills/mk-improve/SKILL.md",
+      "source": "mauricekleine/skills",
+      "sourceType": "github"
     },
     "seo-audit": {
-      "source": "coreyhaines31/marketingskills",
-      "sourceType": "github",
+      "computedHash": "262933859ac4055595363483fdae9628a5de581d7b1dd98d8923d20d29868bcc",
       "skillPath": "skills/seo-audit/SKILL.md",
-      "computedHash": "01f9f8a3feb3ea69c6c212d61189c610f96ef2cc363adc27fd314d78254bf6ae"
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
     },
     "superthread-design": {
+      "computedHash": "",
       "source": "./skills/superthread-design",
-      "sourceType": "local",
-      "computedHash": "a0f89074e7bbf9be61581594f87c49ade9a5cd2c9230b2307d42ed9f3b271396"
+      "sourceType": "local"
     }
-  }
+  },
+  "version": 2
 }

@@ -17,7 +17,7 @@
 @source "../../../../packages/superthread/items/ui/separator.tsx";
 @source "../../../../packages/superthread/items/ui/textarea.tsx";
 
-/* www on superthread: stock-first frame, framed split opener with a 3.5 px proof halftone plate, and page blocks.
+/* www on superthread: stock-first frame, framed split opener with a 4 px orthogonal woven halftone plate, and page blocks.
    Measures follow the superthread site at 1440 x 900; breakpoints are 1279, 1099, 900 and 600. Flat where you read,
    screened where you look. In the components layer, so an item's own utilities still win inside a block. */
 

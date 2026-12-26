@@ -48,7 +48,7 @@ function PlatePage() {
       <header id="top" className="st-pagehead">
         <h1 className="st-pagehead-title type-hero text-first">Plate</h1>
         <p className="st-lede type-lede">
-          A framed 3.5 px two-ink proof halftone (key 45° and plum 15°) with a calm light breath for document openers,
+          A framed 4 px orthogonal woven halftone (key 0° and plum 90°) with a calm light breath for document openers,
           chapter breaks and figures.
         </p>
         <InstallLine items={["plate"]} />
@@ -56,9 +56,9 @@ function PlatePage() {
 
       <Section id="breath" title="Light breath">
         <p className="st-pass-prose">
-          In light mode the drifting light opens dark halftone dots toward paper and warms the 15° plum plate. In dark
-          mode white dots rest calmly on key stock and brighten as light passes across. Reduced motion and print hold
-          frame zero.
+          In light mode the drifting light opens dark halftone threads toward paper and warms the 90° plum plate. In
+          dark mode white dots rest calmly on key stock and brighten as light passes across. Reduced motion and print
+          hold frame zero.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {strengths.map(({ value, label }) => (
