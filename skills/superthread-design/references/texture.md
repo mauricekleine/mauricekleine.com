@@ -1,11 +1,11 @@
 # Texture
 
-Flat where you read, screened where you look. Framed imagery, site openers, document openers, chapter breaks and video plates print on a **3.5 CSS px** two-ink cosine halftone screen: the first ink runs at `45°` and plum runs at `15°`, with `vivid` light breath in light and dark mode. Legacy `@mk/field-art` prints round dots at a 4 CSS px pitch.
+Flat where you read, screened where you look. Framed imagery, site openers, document openers, chapter breaks and video plates print on a **4 CSS px** orthogonal `0°/90°` interlocked woven halftone screen: the first ink runs at `0°` and plum runs shifted half-period at `90°`, with `vivid` light breath in light and dark mode. Legacy `@mk/field-art` prints round dots at a 4 CSS px pitch (key `45°`, plum `15°`).
 
-| Place             | What prints                                                       | How                              |
-| ----------------- | ----------------------------------------------------------------- | -------------------------------- |
-| Document plates   | Framed 3.5 px two-ink proof halftone (key 45° and plum 15°) with vivid light breath | `@mk/plate` or `doc/plate.js` |
-| Opener            | Stock-first framed split proof plate beside the page head         | `@mk/plate` (or `scripts/plate.ts`) |
+| Place             | What prints                                                              | How                              |
+| ----------------- | ------------------------------------------------------------------------ | -------------------------------- |
+| Document plates   | Framed 4 px orthogonal 0°/90° woven halftone (key 0° and plum 90°) with vivid light breath | `@mk/plate` or `doc/plate.js` |
+| Opener            | Stock-first framed split woven plate beside the page head                | `@mk/plate` (or `scripts/plate.ts`) |
 | Figures and video | Screened photography, grids/planes or editorial imagery in two inks | `@mk/plate` or `scripts/plate.ts` |
 | Marks             | The ship's spot region at 50 percent                              | The mark SVGs                   |
 | Progress edge     | The fill's leading 24 px, from solid to stock                     | `texture-ramp` in `Progress`      |
@@ -32,7 +32,7 @@ Component details, progress, the empty wedge and marks print from a 4 × 4 Bayer
 
 ## Line screens
 
-A chart series prints in its ship's spot with 1 px lines knocked out to the stock every 4 px, at the ship's own angle: 75 percent spot, 25 percent stock. The angles are orbit 45, quanta 90, trisys 27, constellation 63, artifacts 135 and soliton 117 degrees. 0, 45, 90 and 135 are exact 1 px lines; 27, 63 and 117 are 2:1 pixel steps. The legend swatch repeats the series' spot and line screen.
+A chart series prints in its ship's spot with 1 px lines knocked out to the stock every 4 px, at the ship's own angle: 75 percent spot, 25 percent stock. Each ship's angle lives in [colour](colour.md#ship-spots) (from `packages/superthread/marks/fleet.json`). 0, 45, 90 and 135 are exact 1 px lines; 27, 63, 117 and 153 are 2:1 pixel steps. The legend swatch repeats the series' spot and line screen.
 
 ## Crop marks and plates
 
@@ -42,7 +42,7 @@ Static site plates print two binary masks per mode at 2×. CSS sizes them at the
 
 ## Proof plates (documents and visuals)
 
-Use [@mk/plate](registry.md#plate) (and `scripts/plate.ts` in [superthread-visuals](../../superthread-visuals/SKILL.md) for PNG stills and MP4 video loops) for framed visuals across sites, documents, decks and video: the split `opener`, rare `chapter` breaks and editorial figures. Every plate prints on a 3.5 CSS px cosine dot screen in two inks: key at 45° and plum at 15°. In light mode the drifting `light breath` (default `vivid`) opens dark halftone dots toward white paper and warms the 15° plum plate. In dark mode white dots rest calmly on key stock (~48% max) and brighten upward as the light breath sweeps across, with 15° dark plum printing cleanly over the lit pass. Motion pauses offscreen and in hidden tabs, and holds frame zero under reduced motion and in print.
+Use [@mk/plate](registry.md#plate) (and `scripts/plate.ts` in [superthread-visuals](../../superthread-visuals/SKILL.md) for PNG stills and MP4 video loops) for framed visuals across sites, documents, decks and video: the split `opener`, rare `chapter` breaks and editorial figures. Every plate prints on a 4 CSS px orthogonal `0°/90°` interlocked woven halftone screen in two inks: key at `0°` and plum shifted half-period at `90°`. In light mode the drifting `light breath` (default `vivid`) opens dark halftone threads toward white paper and warms the `90°` plum plate. In dark mode white dots rest calmly on key stock (~48% max) and brighten upward as the light breath sweeps across, with `90°` dark plum printing cleanly over the lit pass. Motion pauses offscreen and in hidden tabs, and holds frame zero under reduced motion and in print.
 
 - **With imagery:** pass a photograph or illustration through `src` (`data-plate-src`) or a child `<img>`. Flat reading stays beside the plate, separated by uniform 1 px `border` hairlines (no plum divider and no corner rectangle on the plate).
 - **Without imagery:** skip plates on everyday working sheets (RFCs, audits, dossiers, specs) and use plain `sheet-head` + ruled `section-head` dividers. When a report, opener or chapter break without photography genuinely benefits from a plate, derive a blocky tonal composition from the document's own structure using `planes` (proportional column ratios) or `grid` (density matrix), or supply a custom `draw` callback. Never repeat the same ratios, grid dimensions or seed twice in a document, and never use wavy lines, bouncing orbs or cut-plane horizons.

@@ -13,7 +13,7 @@
 | block | `app-shell`, `page-header`, `section-header`, `collection-toolbar`, `list-rows`, `jump-line`, `item-cards`, `data-table`, `states`, `facts`, `form-section`, `quick-add`, `letter`, `send-bar`, `job-sheet`, `day-line`, `month-grid`, `reader`, `notice`, `search-palette` |
 
 - **style**: `init` sets up an app; `tokens` is the theme (colour roles, type, motion, shape and the texture tiles).
-- **lib**: `utils` is `cn`, taught the type steps; `fleet` lists the ships; `theme` holds the fleet's light and dark choice; `time-words` puts time in the fleet's words (`since friday`, `before 11:00`, `09:30`, `tue 3 nov`, `november 2026`, `48 min until standup`, `every day at 07:00`); `use-minute` is the clock's minute and the reader's day, from one shared timer that stops while the page is hidden; `hotkey` says whether a bare key press is the page's to answer, away from text and from layers that keep their keys; `tokens-plain` is the theme as plain CSS and a typed module. `doc` holds the plain HTML sections, styles and scripts. `doc-react` holds the same sections as React components.
+- **lib**: `utils` is `cn`, taught the type steps; `fleet` lists the ships; `theme` holds the fleet's light and dark choice; `time-words` puts time in the fleet's words (`since Friday`, `before 11:00`, `09:30`, `Tue 3 Nov`, `November 2026`, `48 min until standup`, `every day at 07:00`); `use-minute` is the clock's minute and the reader's day, from one shared timer that stops while the page is hidden; `hotkey` says whether a bare key press is the page's to answer, away from text and from layers that keep their keys; `tokens-plain` is the theme as plain CSS and a typed module. `doc` holds the plain HTML sections, styles and scripts. `doc-react` holds the same sections as React components.
 - **brand**: superthread's own components. They keep shadcn's Base UI API (exports, props, `data-slot`, variants) and add `data-mk="<item>"` on the root.
 - **pass**: base-nova's items as shadcn ships them, on the superthread tokens, plus the few rules upstream leaves out, such as the turn of `collapsible`'s chevron.
 - **block**: the compositions the fleet's apps repeat, built from the items: a shell, headers, collections, forms, a letter, a send bar, a job sheet, a day line, a month grid, a reader, notices and states. Each installs at `components/superthread/blocks/<name>.tsx`; its meta names the apps it serves. Reach for a block before composing the same pattern by hand.
@@ -50,19 +50,28 @@ A surface without Tailwind installs `@mk/tokens-plain`: `styles/superthread-plai
 
 Use [the document specimens](https://superthread.mauricekleine.com/compositions/doc) to pick a section and copy its JSX or HTML. Both forms print with `styles/doc.css`.
 
+### opener archetypes
+
+Pick the opener archetype that fits the piece so artifacts read as one family without cloning one cover:
+
+| Archetype | Markup / component | Use for | Structure |
+| --- | --- | --- | --- |
+| Working sheet | `.sheet-head` (`DocSheetHead`) | RFCs, audits, dossiers, specs, fast notes | Flat on stock, no redundant eyebrow above H1, one consolidated `.meta` row, ruled `section-head` dividers, zero decorative plates |
+| Poster cover | `.opener-poster` (optional `.island.dark`, plain HTML) | Manifestos, essays, flagship pieces | `.opener-poster-media > img.opener-art` over `.opener-poster-copy` and `.opener-index` |
+| Framed split | `.opener` (`DocOpener`, right plate) or `.opener.opener-flip` (left art, plain HTML) | Reports, roadmaps, narrative briefs, decks | Flat typography beside bespoke woven artwork (`.opener-plate > img.opener-art`) or a 4 px orthogonal `0°/90°` woven `@mk/plate` (`vivid` light breath) with uniform `1px solid var(--border)` hairlines |
+| Banner broadsheet | `.opener-banner` (plain HTML) | Build checks, comparisons, executive briefs | `.opener-banner-media > img.opener-art`, `.opener-banner-copy`, and an immediate `.opener-stats > .stats` KPI verdict row inside the first viewport |
+
+Use ruled `section-head` dividers for subsections and reserve stock-first `chapter` (`DocChapter`, 40 px plum bar + matching 4 px woven plate) for 2 to 4 major act turns.
+
 ### plain documents
 
-Fetch `/r/v/<version>/doc.json` and `tokens-plain.json` at the same version. Copy the registry's `files[].content` by `target`. Put `doc/mode.js` in a classic inline script in `<head>`, then inline `styles/superthread-plain.css` and `styles/doc.css` in that order. Compose the body by register rather than cloning a boilerplate document:
-
-- **Working sheets** (RFCs, audits, dossiers, specs, comparisons): open with `sheet-head` on white stock and separate sections with ruled `section-head` dividers. Skip decorative plates.
-- **Briefs, reports, features and decks**: open with the framed split `opener` (uniform 1 px `border` hairlines, 3.5 px proof halftone plate with `vivid` light breath) and use `section-head` for subsections, reserving `chapter` (40 px plum bar + matching proof halftone plate) for 2 to 4 major act turns.
-- **Draft review notes**: include `notes-toggle` in the top bar and inline `doc/notes.js` after the sections to enable inline text highlighting, margin notes and Markdown export.
+Fetch `/r/v/<version>/doc.json` and `tokens-plain.json` at the same version. Copy the registry's `files[].content` by `target`. Put `doc/mode.js` in a classic inline script in `<head>`, then inline `styles/superthread-plain.css` and `styles/doc.css` in that order. Choose the opener from the [opener archetypes](#opener-archetypes) table above. For draft review notes, include `notes-toggle` in the top bar and inline `doc/notes.js` after the sections to enable inline text highlighting, margin notes and Markdown export.
 
 Inline `doc/plate.js` in a classic script after the sections whenever `[data-plate]` or `[data-plate-src]` is used. The mode starts from `prefers-color-scheme` and the button flips `.dark` on `<html>` for this page. See [texture](texture.md#proof-plates-documents-and-visuals) for plate rules.
 
 ### react documents
 
-Run `bunx --bun shadcn@latest add @mk/doc-react` and import `DocOpener`, `DocSheetHead`, `DocChapter`, `DocNotesToggle` and the rest from `@/components/superthread/ui/doc-react`. Link `styles/superthread-plain.css` then `styles/doc.css` in the document route's head. Run `themeScript` from `lib/theme` before first paint. The React sections mount their own proof halftone plates and notes layer, and use the fleet mode. Pass `still` to hold a plate on frame zero, `notesToggle={false}` on final published views, and `modeToggle={false}` when the page already has a control.
+Run `bunx --bun shadcn@latest add @mk/doc-react` and import `DocOpener`, `DocSheetHead`, `DocChapter`, `DocNotesToggle` and the rest from `@/components/superthread/ui/doc-react`. Link `styles/superthread-plain.css` then `styles/doc.css` in the document route's head. Run `themeScript` from `lib/theme` before first paint. The React sections mount their own 4 px orthogonal woven plates and notes layer, and use the fleet mode. Pass `still` to hold a plate on frame zero, `notesToggle={false}` on final published views, and `modeToggle={false}` when the page already has a control.
 
 ## modes
 
@@ -127,7 +136,7 @@ Fleet apps install `@mk` v2 from `https://superthread.mauricekleine.com/r/v/<ver
 
 ## Plate
 
-Add `@mk/plate` beside the v2 tokens. In React, import `Plate` from `ui/plate`, size it in CSS and pass `src` for a photograph/illustration, `draw` for a custom canvas callback, or `spec` for structure-driven `planes` or `grid` geometry (`breath` defaults to `vivid`). In a [plain document](#plain-documents), `doc/plate.js` mounts the same 3.5 px two-ink proof halftone renderer on every sized `[data-plate]` or `[data-plate-src]` host. For standalone PNG stills and MP4 light-breath loops, run `scripts/plate.ts` from [superthread-visuals](../../superthread-visuals/SKILL.md). Read [texture](texture.md#proof-plates-documents-and-visuals) for light/dark breath rules and no-photo direction.
+Add `@mk/plate` beside the v2 tokens. In React, import `Plate` from `ui/plate`, size it in CSS and pass `src` for a photograph/illustration, `draw` for a custom canvas callback, or `spec` for structure-driven `planes` or `grid` geometry (`breath` defaults to `vivid`). In a [plain document](#plain-documents), `doc/plate.js` mounts the same 4 px orthogonal `0°/90°` woven halftone renderer on every sized `[data-plate]` or `[data-plate-src]` host. For standalone PNG stills and MP4 light-breath loops, run `scripts/plate.ts` from [superthread-visuals](../../superthread-visuals/SKILL.md). Read [texture](texture.md#proof-plates-documents-and-visuals) for light/dark breath rules and no-photo direction.
 
 ## Weave
 

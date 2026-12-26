@@ -1,5 +1,5 @@
 {
-  "files": ["apps/site/*.html"],
+  "files": ["apps/web/*.html"],
   "insertBefore": "</body>",
   "commentSyntax": "html",
   "cspChecked": true

@@ -44,7 +44,7 @@ Fetch `/r/v/<version>/doc.json` and its `tokens-plain.json` dependency from the 
 1. In `<head>`, run `doc/mode.js` in a classic `<script>` before the page paints. It starts from `prefers-color-scheme` and sets `.dark` on `<html>`.
 2. Inline `styles/superthread-plain.css` from `tokens-plain`, then `styles/doc.css`. Put any template CSS after both.
 3. In `<body>`, assemble the HTML from `doc/sections/`: start working sheets with `sheet-head` and `section-head`; start briefs, reports and features with `opener` and rare `chapter` breaks. Add `notes-toggle.html` on drafts for inline highlights and Markdown export.
-4. At the end of `<body>`, inline `doc/plate.js` (mounts `[data-plate]` and `[data-plate-src]` 3.5 px proof halftone plates with light breath) and `doc/notes.js` (mounts inline highlight notes when `[data-doc-notes]` is present). Inline `doc/weave.js` only if a legacy weave section is used.
+4. At the end of `<body>`, inline `doc/plate.js` (mounts `[data-plate]` and `[data-plate-src]` 4 px orthogonal `0°/90°` woven halftone plates with light breath) and `doc/notes.js` (mounts inline highlight notes when `[data-doc-notes]` is present). Inline `doc/weave.js` only if a legacy weave section is used.
 
 The scripts run in an opaque-origin sandbox with inline scripts enabled. The mode control keeps its choice on the page. See [the document specimens](https://superthread.mauricekleine.com/compositions/doc) for the partials and [the document spec](DESIGN.md#documents) for when to use them.
 
@@ -165,7 +165,7 @@ Run them from the repo root as `bun run --cwd packages/superthread <script>`.
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `build`         | generates `dist/v2/`, `items/lib/tokens.ts`, `items/lib/fleet.ts` and `items/ui/glyphs.tsx`                                                                    |
 | `doc-notes`     | bundles the inline highlight, notes and Markdown export layer into `items/doc/notes.js` for plain HTML                                                         |
-| `doc-plate`     | bundles the 3.5 px proof halftone plate renderer into `items/doc/plate.js` for plain HTML                                                                      |
+| `doc-plate`     | bundles the 4 px orthogonal `0°/90°` woven halftone plate renderer into `items/doc/plate.js` for plain HTML                                                    |
 | `doc-weave`     | bundles the shared weave renderer into `items/doc/weave.js` for plain HTML                                                                                     |
 | `field-bundles` | bundles the field into `items/doc/field-art.js` for plain HTML and `skills/superthread-visuals/scripts/field.js` for stills and loops                          |
 | `check`         | fails when a generated file, including the document and skill scripts, or `texture/tiles.json` is stale                                                        |

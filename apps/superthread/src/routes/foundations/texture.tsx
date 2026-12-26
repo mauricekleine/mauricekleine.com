@@ -229,16 +229,16 @@ function Page() {
     <>
       <Section id="rule" title="The rule">
         <Copy>
-          Fields print round dots every 3.5 CSS px for proof plates (and 4 CSS px on legacy bands), at 45° for the first
-          ink and 15° for plum. They sit beside words, numbers, data and code. A component takes at most one small
-          screened detail.
+          Plates print an orthogonal 0°/90° woven halftone every 4 CSS px (key at 0°, plum at 90°), while legacy bands
+          print 4 CSS px round dots at 45° and 15°. They sit beside words, numbers, data and code. A component takes at
+          most one small screened detail.
         </Copy>
       </Section>
 
       <Section id="places" title="Field specimens">
         <Copy>
-          Crop marks sit 16 px outside a contained field. <a href="/components/plate">Plate</a> prints framed 3.5 px
-          proof-halftone subjects and geometry with light breath for openers and documents;{" "}
+          Crop marks sit 16 px outside a contained field. <a href="/components/plate">Plate</a> prints framed 4 px
+          orthogonal woven halftone subjects and geometry with light breath for openers and documents;{" "}
           <a href="/components/weave">Weave</a> keeps the legacy solid-to-screen band.
         </Copy>
         <ol className="st-f-places">

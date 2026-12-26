@@ -55,7 +55,7 @@ function Documents() {
     <>
       <PageHead
         title="Documents"
-        lede="Stock-first openers, framed 3.5 px proof halftone plates, draft highlight notes and ruled sections in plain HTML or React."
+        lede="Stock-first openers, framed 4 px orthogonal woven halftone plates, draft highlight notes and ruled sections in plain HTML or React."
       >
         <div className="st-doc-installs">
           <InstallLine items={["doc"]} />

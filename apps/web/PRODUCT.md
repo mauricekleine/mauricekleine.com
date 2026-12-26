@@ -25,7 +25,7 @@ Playful, honest, understated. A builder talking to builders: natural sentence ca
 
 ## Design Principles
 
-1. **Flat where you read, printed where you look.** Stock-first pages in light and dark mode with uniform 1 px hairlines, anchored by Maurice's portrait screened in 3.5 px two-ink proof halftone with vivid light breath on the home opener.
+1. **Flat where you read, printed where you look.** Stock-first pages in light and dark mode with uniform 1 px hairlines, anchored by Maurice's portrait screened in 4 px orthogonal `0°/90°` woven halftone with vivid light breath on the home opener.
 2. **Ended experiments are shown, not hidden.** The graveyard is a first-class section; outcomes stated plainly.
 3. **One page, one scroll, every word earns its place.** Copy in Maurice's voice is the content; nothing padded. Essays get their own pages so the one-pager stays one page.
 4. **Small internet thing.** Prerendered HTML from a small TanStack Start app on Cloudflare Workers. Pages stay light enough to read like hand-written ones. The craft is the flex.
