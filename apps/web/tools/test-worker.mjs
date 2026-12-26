@@ -472,6 +472,7 @@ const shortLinks = {
   hacka: "https://hackadam.nl/",
   hackadam: "https://hackadam.nl/",
   superthread: "https://superthread.mauricekleine.com/",
+  skills: "https://github.com/mauricekleine/skills",
 };
 for (const name of ["f", "fluncle"])
   Object.assign(shortLinks, {
@@ -491,8 +492,8 @@ for (const name of ["n", "nonobench", "bench"])
     [`${name}/github`]: "https://github.com/mauricekleine/nonobench",
   });
 
-test("mk.wtf redirects all 46 short links on both hosts", async () => {
-  assert.equal(Object.keys(shortLinks).length, 46);
+test("mk.wtf redirects all 47 short links on both hosts", async () => {
+  assert.equal(Object.keys(shortLinks).length, 47);
   for (const host of ["mk.wtf", "www.mk.wtf"]) {
     for (const [path, target] of Object.entries(shortLinks)) {
       const res = await worker.fetch(new Request(`https://${host}/${path}`), noAssets);
