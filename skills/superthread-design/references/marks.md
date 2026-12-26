@@ -14,21 +14,9 @@ The spot pops at rail and fleet-row sizes (32 to 48 px) and in the chart. At 16 
 
 ## The marks
 
-| ship          | spot         |
-| ------------- | ------------ |
-| orbit         | comet blue   |
-| quanta        | quark green  |
-| trisys        | flare orange |
-| constellation | nova violet  |
-| artifacts     | manila gold  |
-| telemetry     | tachyon teal |
-| soliton       | canal indigo |
-| hyperspeed    | warp pink    |
-| superthread   | plum         |
+Every ship's spot name, hex values and line-screen angle live in [ship spots](colour.md#ship-spots).
 
-superthread's own mark is the home mark. Its spot is plum, the house ink, and it sits in the fleet rail's home cell and serves as the site's favicon. The spot values are in [colour](colour.md).
-
-The superthread wordmark sets in Unbounded 400.
+`superthread`'s own mark is the home mark. Its spot is plum, the house ink, and it sits in the fleet rail's home cell and serves as the site's favicon. The `superthread` wordmark sets in Unbounded 400.
 
 ## Files and URLs
 

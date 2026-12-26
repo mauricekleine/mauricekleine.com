@@ -44,8 +44,9 @@ export const projects: Project[] = [
   },
   { names: ["m", "mockly"], url: mockly.url, links: [] },
   { names: ["h", "hacka", "hackadam"], url: hackadam.url, links: [] },
-  // the design system, not a side quest, so its url lives here rather than in the manifest
+  // public repos and tools outside the side-quest manifest, so their urls live here
   { names: ["superthread"], url: "https://superthread.mauricekleine.com/", links: [] },
+  { names: ["skills"], url: "https://github.com/mauricekleine/skills", links: [] },
 ];
 
 function buildTable(): Map<string, string> {
