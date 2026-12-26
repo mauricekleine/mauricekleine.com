@@ -13,7 +13,7 @@
 | block | `app-shell`, `page-header`, `section-header`, `collection-toolbar`, `list-rows`, `jump-line`, `item-cards`, `data-table`, `states`, `facts`, `form-section`, `quick-add`, `letter`, `send-bar`, `job-sheet`, `day-line`, `month-grid`, `reader`, `notice`, `search-palette` |
 
 - **style**: `init` sets up an app; `tokens` is the theme (colour roles, type, motion, shape and the texture tiles).
-- **lib**: `utils` is `cn`, taught the type steps; `fleet` lists the ships; `theme` holds the fleet's light and dark choice; `time-words` puts time in the fleet's words (`since Friday`, `before 11:00`, `09:30`, `Tue 3 Nov`, `November 2026`, `48 min until standup`, `every day at 07:00`); `use-minute` is the clock's minute and the reader's day, from one shared timer that stops while the page is hidden; `hotkey` says whether a bare key press is the page's to answer, away from text and from layers that keep their keys; `tokens-plain` is the theme as plain CSS and a typed module. `doc` holds the plain HTML sections, styles and scripts. `doc-react` holds the same sections as React components.
+- **lib**: `utils` is `cn`, taught the type steps; `fleet` lists the ships; `theme` holds the fleet's light and dark choice; `time-words` puts time in the fleet's words (`since Friday`, `before 11:00`, `09:30`, `Tue 3 Nov`, `November 2026`, `48 min until standup`, `every day at 07:00`); `use-minute` is the clock's minute and the reader's day, from one shared timer that stops while the page is hidden; `hotkey` says whether a bare key press is the page's to answer, away from text and from layers that keep their keys; `tokens-plain` is the theme as plain CSS and a typed module; `doc` holds the plain HTML sections, styles and scripts; `doc-react` holds the same sections as React components.
 - **brand**: superthread's own components. They keep shadcn's Base UI API (exports, props, `data-slot`, variants) and add `data-mk="<item>"` on the root.
 - **pass**: base-nova's items as shadcn ships them, on the superthread tokens, plus the few rules upstream leaves out, such as the turn of `collapsible`'s chevron.
 - **block**: the compositions the fleet's apps repeat, built from the items: a shell, headers, collections, forms, a letter, a send bar, a job sheet, a day line, a month grid, a reader, notices and states. Each installs at `components/superthread/blocks/<name>.tsx`; its meta names the apps it serves. Reach for a block before composing the same pattern by hand.
@@ -61,11 +61,17 @@ Pick the opener archetype that fits the piece so artifacts read as one family wi
 | Framed split | `.opener` (`DocOpener`, right plate) or `.opener.opener-flip` (left art, plain HTML) | Reports, roadmaps, narrative briefs, decks | Flat typography beside bespoke woven artwork (`.opener-plate > img.opener-art`) or a 4 px orthogonal `0°/90°` woven `@mk/plate` (`vivid` light breath) with uniform `1px solid var(--border)` hairlines |
 | Banner broadsheet | `.opener-banner` (plain HTML) | Build checks, comparisons, executive briefs | `.opener-banner-media > img.opener-art`, `.opener-banner-copy`, and an immediate `.opener-stats > .stats` KPI verdict row inside the first viewport |
 
-Use ruled `section-head` dividers for subsections and reserve stock-first `chapter` (`DocChapter`, 40 px plum bar + matching 4 px woven plate) for 2 to 4 major act turns.
+### document layout rules
+
+- **Acts and dividers.** Use ruled `section-head` dividers for subsections and reserve stock-first `chapter` (`DocChapter`, 40 px plum accent bar under the title, optional `grid`/`planes` strip with `cutout=0`) for 2 to 4 major act turns.
+- **No duplicate opener metadata.** Avoid repeating project or date across topbar, kicker and meta strip, and never echo `.opener-index` section counts in a `.stats` row right below it (reserve `.stats` for an orthogonal executive verdict).
+- **Swiss reference rail and measure.** Activate the left reference rail (`--gut`, 96 px + 48 px gap) for numbered sections rather than stacking uppercase kickers above every heading. Keep sub-headings strictly below section heads (`.claim-head` at `long` 26 px under `section` 30 px) with a `5fr / 7fr` split so body columns hold 60 to 65 characters.
+- **Tables and mobile overflow.** Use `.tbl-prose` on document tables whose first column is prose or entity names, and outset `.tbl-wrap:has(.texture-rowedge)` by `-16px` on desktop so cell text aligns optically flush with headings. At `<= 600 px`, keep stat grids on `minmax(0, 1fr)` with scaled `.stat-n` and responsive `.tbl-stack` rows (`[data-label]`) so wide numbers and tables never overflow 390 px.
+- **Chips, citations and footers.** Use the 3-tier monochrome chip scale (`.chip-strong`, `.chip`, `.chip-quiet`) to show urgency without spending plum. Make `.claim-src` real clickable links, and keep internal tooling or process notes out of visible footers.
 
 ### plain documents
 
-Fetch `/r/v/<version>/doc.json` and `tokens-plain.json` at the same version. Copy the registry's `files[].content` by `target`. Put `doc/mode.js` in a classic inline script in `<head>`, then inline `styles/superthread-plain.css` and `styles/doc.css` in that order. Choose the opener from the [opener archetypes](#opener-archetypes) table above. For draft review notes, include `notes-toggle` in the top bar and inline `doc/notes.js` after the sections to enable inline text highlighting, margin notes and Markdown export.
+Fetch `/r/v/<version>/doc.json` and `tokens-plain.json` at the same version. Copy the registry's `files[].content` by `target`. Put `doc/mode.js` in a classic inline script in `<head>`, then inline `styles/superthread-plain.css` and `styles/doc.css` in that order. Choose the opener from [opener archetypes](#opener-archetypes). For draft review notes, include `notes-toggle` in the top bar and inline `doc/notes.js` after the sections to enable inline text highlighting, margin notes and Markdown export.
 
 Inline `doc/plate.js` in a classic script after the sections whenever `[data-plate]` or `[data-plate-src]` is used. The mode starts from `prefers-color-scheme` and the button flips `.dark` on `<html>` for this page. See [texture](texture.md#proof-plates-documents-and-visuals) for plate rules.
 
@@ -97,12 +103,12 @@ The tokens load nine faces from `https://superthread.mauricekleine.com/fonts/`. 
 - `hrefs` maps `home` and ship ids to URLs, and only needs the links that differ from the fleet's. `@mk/fleet` carries each ship's public url from the marks manifest, so a ship left out links there and `home` links to superthread. Pass `"/"` for the app's own ship and `null` to unlink a cell. A ship with no url prints as a disabled cell, and one with `"rail": false` in the manifest (soliton) gets no cell.
 - `sidebar` is the ship's own nav, which prints beside the rail on the deep ground. Above 900 px both stick to the top of the window while the panel scrolls.
 - The last cell is the mode toggle.
-- `markBase` changes where the marks load from; `label` is the rail's accessible name (default `fleet`).
+- `markBase` changes where the marks load from (default `https://superthread.mauricekleine.com/marks`); `label` is the rail's accessible name (default `fleet`).
 - The rail brings a skip link to `#main`, and `AppShellGround` is that target when it renders `main`. Pass `skipLink={false}` for a rail embedded in a page that owns its own.
 
 ## pinning a version
 
-Map `@mk` to a snapshot instead of the latest build:
+Fleet apps pin `@mk` to an immutable snapshot instead of the latest build:
 
 ```json
 { "registries": { "@mk": "https://superthread.mauricekleine.com/r/v/2.17.2/{name}.json" } }
@@ -129,10 +135,6 @@ Brand items hold these rules, and the package's item tests enforce them:
 - At most one texture detail per component, from the six in [texture](texture.md).
 
 `packages/superthread/README.md` covers the scripts, the clean room that installs every item into a fresh app, snapshots and cutting the next version.
-
-## Fleet installs
-
-Fleet apps install `@mk` v2 from `https://superthread.mauricekleine.com/r/v/<version>/{name}.json`. Fleet rails load marks from `https://superthread.mauricekleine.com/marks` by default.
 
 ## Plate
 

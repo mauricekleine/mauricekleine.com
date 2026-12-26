@@ -26,3 +26,20 @@ Keep a continuous hit area. Crossing a visual gap in a toast stack or moving fro
 ## When drag or scroll values update continuously (F13)
 
 Keep continuous values outside React's render cycle. Update the moving element or the existing motion value directly; avoid changing an inherited variable on a large parent every frame. Keep semantic theme values in the theme, and keep component textures still: only a proof plate's light breath or a progress fill moves.
+
+## Ship behaviour
+
+- **Click stability and actions.** A click never moves anything: slots stay reserved, a button holds its width when its word changes, a tick keeps its space, and a panel keeps its height when its content shortens. A button says what happens, and the primary names the step (`Open the mail`, `Read the draft`). `Start` prints only when there is no source to open. A page has one primary action. Enter never sends: a button that sends takes `ignoreEnter` and stays `type="button"`, and Space is its keyboard path.
+- **Dropdowns.** A dropdown that picks a value, compact filters included, is `@mk/select`; install it when the app lacks it. Check the spacing on both sides of its chevron, and test the open list with the keyboard.
+- **Keys.** A bare key answers only on the page, away from text and outside a modal, a menu or a list that jumps by letter, through `isPageKey` from `@mk/hotkey`.
+- **Reads and refreshes.** Clear prints only after a complete read: a failed or loading read isn't zero, and a stale read prints when it was last read. A refresh never moves a target: a newer version prints a quiet line and never swaps the body, a re-rank waits behind one line, and nothing re-picks on focus, because the click that focuses can land on the button.
+
+## UI words
+
+- **Case and punctuation.** Use natural sentence case across chrome, headings, labels, buttons and body copy (keep uppercase `Fragment Mono` metadata kickers and optional lowercase for the `superthread` wordmark). Zero em dashes.
+- **No guilt words.** No word says someone is behind: `overdue`, `late` and `missed` print nowhere.
+- **Confirms.** A confirm's title names the action and its reach, its action repeats the verb, and its cancel stays plain: `Publish to everyone?`, `Publish`, `Cancel`.
+- **Aria labels.** Pair a plain verb with the authored title in natural sentence case: `Mark done: <title>`.
+- **Schedules.** Print schedules in plain words, `Every day at 07:00` or `When mail arrives`: no cron, and a timezone only when it differs.
+- **Cues.** State the gap in plain words: `48 min until standup`, never `before standup`, which implies a deadline.
+- **Reasons and page intros.** A stated reason says only what the record proves, in one sentence of at most 80 characters. A page prints one sentence saying what it is only if that sentence changes what the reader does there.

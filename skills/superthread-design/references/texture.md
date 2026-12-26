@@ -1,15 +1,14 @@
 # Texture
 
-Flat where you read, screened where you look. Framed imagery, site openers, document openers, chapter breaks and video plates print on a **4 CSS px** orthogonal `0°/90°` interlocked woven halftone screen: the first ink runs at `0°` and plum runs shifted half-period at `90°`, with `vivid` light breath in light and dark mode. Legacy `@mk/field-art` prints round dots at a 4 CSS px pitch (key `45°`, plum `15°`).
+Flat where you read, screened where you look. Framed imagery, openers, chapter breaks and video plates share one canonical screen: a **4 CSS px** orthogonal `0°/90°` interlocked woven halftone (first ink at `0°`, plum shifted half-period at `90°`, `vivid` light breath).
 
-| Place             | What prints                                                              | How                              |
-| ----------------- | ------------------------------------------------------------------------ | -------------------------------- |
-| Document plates   | Framed 4 px orthogonal 0°/90° woven halftone (key 0° and plum 90°) with vivid light breath | `@mk/plate` or `doc/plate.js` |
-| Opener            | Stock-first framed split woven plate beside the page head                | `@mk/plate` (or `scripts/plate.ts`) |
-| Figures and video | Screened photography, grids/planes or editorial imagery in two inks | `@mk/plate` or `scripts/plate.ts` |
-| Marks             | The ship's spot region at 50 percent                              | The mark SVGs                   |
-| Progress edge     | The fill's leading 24 px, from solid to stock                     | `texture-ramp` in `Progress`      |
-| Empty and loading | A light wedge of the first ink                                    | Plates; `Skeleton` for rows      |
+| Place             | What prints                                                      | How                                             |
+| ----------------- | ---------------------------------------------------------------- | ----------------------------------------------- |
+| Editorial covers  | Bespoke surrealist-cosmic artwork in a curated 4-ink mineral palette pressed through the woven halftone | `superthread-visuals/scripts/art.ts` and `scripts/weave.ts` |
+| Live plates       | Framed split openers, chapter strips, portraits and video loops on the 4 px orthogonal woven screen | `@mk/plate`, `doc/plate.js` or `scripts/plate.ts` |
+| Marks             | The ship's spot region at 50 percent                             | The mark SVGs                                   |
+| Progress edge     | The fill's leading 24 px, from solid to stock                    | `texture-ramp` in `Progress`                    |
+| Empty and loading | A light wedge of the first ink                                   | Plates; `Skeleton` for rows                     |
 
 ## The six component details
 
@@ -28,7 +27,7 @@ The items already carry their detail. A raised layer's screen is an edge, never 
 
 ## Levels
 
-Component details, progress, the empty wedge and marks print from a 4 × 4 Bayer matrix at 1 CSS px per cell, in steps of 6.25 percent. 50 percent is 8 of its 16 cells (`--texture-b50`) and 18.75 percent is 3 (`--texture-b19`).
+Component details, progress, the empty wedge and marks print from a 4 x 4 Bayer matrix at 1 CSS px per cell, in steps of 6.25 percent. 50 percent is 8 of its 16 cells (`--texture-b50`) and 18.75 percent is 3 (`--texture-b19`).
 
 ## Line screens
 
@@ -38,14 +37,16 @@ A chart series prints in its ship's spot with 1 px lines knocked out to the stoc
 
 Set 10 px corner ticks 16 px outside a contained field. Drop the ticks when the plate meets the window edge.
 
-Static site plates print two binary masks per mode at 2×. CSS sizes them at their native CSS width and height and crops them to fit the box. CSS inks the first and plum plates. The wedge prints an indexed image per mode. Build from `packages/superthread/texture/plates.json` with `packages/superthread/scripts/texture/build.py plates`. The site serves content-hashed files under `/texture/` and `texture/plates.sha256` records their pixel hashes.
+Static site plates print two binary masks per mode at 2x. CSS sizes them at their native CSS width and height and crops them to fit the box. CSS inks the first and plum plates. The wedge prints an indexed image per mode. Build from `packages/superthread/texture/plates.json` with `packages/superthread/scripts/texture/build.py plates`. The site serves content-hashed files under `/texture/` and `texture/plates.sha256` records their pixel hashes.
 
 ## Proof plates (documents and visuals)
 
-Use [@mk/plate](registry.md#plate) (and `scripts/plate.ts` in [superthread-visuals](../../superthread-visuals/SKILL.md) for PNG stills and MP4 video loops) for framed visuals across sites, documents, decks and video: the split `opener`, rare `chapter` breaks and editorial figures. Every plate prints on a 4 CSS px orthogonal `0°/90°` interlocked woven halftone screen in two inks: key at `0°` and plum shifted half-period at `90°`. In light mode the drifting `light breath` (default `vivid`) opens dark halftone threads toward white paper and warms the `90°` plum plate. In dark mode white dots rest calmly on key stock (~48% max) and brighten upward as the light breath sweeps across, with `90°` dark plum printing cleanly over the lit pass. Motion pauses offscreen and in hidden tabs, and holds frame zero under reduced motion and in print.
+For document covers and editorial openers, generate bespoke surrealist-cosmic subject artwork in a curated 4-ink mineral palette and press it through the orthogonal `0°/90°` woven textile halftone (`superthread-visuals/scripts/art.ts` and `scripts/weave.ts`), keeping UI chrome flat and neutral while every piece carries its own colour temperature and silhouette.
+
+For live animated site openers, flush-right chapter strips, monochrome portraits and video loops, use [@mk/plate](registry.md#plate) (or `scripts/plate.ts` in [superthread-visuals](../../superthread-visuals/SKILL.md) for PNG stills and MP4 loops). In light mode the drifting `light breath` (default `vivid`) opens dark halftone threads toward white paper and warms the `90°` plum plate. In dark mode white dots rest calmly on key stock (~48% max) and brighten upward as the light breath sweeps across, with `90°` dark plum printing cleanly over the lit pass. Motion pauses offscreen and in hidden tabs, and holds frame zero under reduced motion and in print.
 
 - **With imagery:** pass a photograph or illustration through `src` (`data-plate-src`) or a child `<img>`. Flat reading stays beside the plate, separated by uniform 1 px `border` hairlines (no plum divider and no corner rectangle on the plate).
-- **Without imagery:** skip plates on everyday working sheets (RFCs, audits, dossiers, specs) and use plain `sheet-head` + ruled `section-head` dividers. When a report, opener or chapter break without photography genuinely benefits from a plate, derive a blocky tonal composition from the document's own structure using `planes` (proportional column ratios) or `grid` (density matrix), or supply a custom `draw` callback. Never repeat the same ratios, grid dimensions or seed twice in a document, and never use wavy lines, bouncing orbs or cut-plane horizons.
+- **Without imagery:** skip plates on everyday working sheets (RFCs, audits, dossiers, specs) and use plain `sheet-head` + ruled `section-head` dividers. Reserve abstract `planes` (proportional column ratios) and `grid` (density matrix) for quiet secondary chapter strips, never as a default artifact opener, or supply a custom `draw` callback. Never repeat the same ratios, grid dimensions or seed twice in a document, and never use wavy lines, bouncing orbs or cut-plane horizons.
 
 ```html
 <div class="chapter">
@@ -68,7 +69,7 @@ Use [@mk/plate](registry.md#plate) (and `scripts/plate.ts` in [superthread-visua
 
 ## Legacy field art
 
-`@mk/field-art` (4 CSS px dot screen verb fields) remains in the registry and in [superthread-visuals](../../superthread-visuals/SKILL.md#legacy-field-art) for existing installs. New openers, figures, decks and video plates use `@mk/plate` and `superthread-visuals/scripts/plate.ts`.
+`@mk/field-art` (4 CSS px round-dot verb fields, key `45°` and plum `15°`) remains in the registry and in [superthread-visuals](../../superthread-visuals/SKILL.md#legacy-field-art) for existing installs. New openers, figures, decks and video plates use `@mk/plate` and `superthread-visuals/scripts/plate.ts`.
 
 ## What a screen never does
 
@@ -78,4 +79,4 @@ A screen never prints behind words, numbers, data or code: text, table cells, th
 - noise or random dither
 - a soft or blurred glow; the weave's bloom prints in dots
 - misregistration on text
-- screen motion outside the page’s one live field and the progress fill
+- screen motion outside the page's one live field and the progress fill
