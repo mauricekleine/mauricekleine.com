@@ -98,6 +98,18 @@ export const fleet = [
       "light": "hyperspeed.svg",
       "dark": "hyperspeed-dark.svg"
     }
+  },
+  {
+    "id": "thuis",
+    "name": "thuis",
+    "desc": "home and server",
+    "url": "https://home.mauricekleine.com",
+    "rail": true,
+    "angle": 2,
+    "mark": {
+      "light": "thuis.svg",
+      "dark": "thuis-dark.svg"
+    }
   }
 ] as const
 

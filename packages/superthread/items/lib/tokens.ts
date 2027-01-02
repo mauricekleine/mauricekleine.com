@@ -451,6 +451,11 @@ export const tokens = {
       "oklch": "oklch(0.6302 0.2297 0.19)",
       "provisional": true
     },
+    "ship-thuis": {
+      "hex": "#f53321",
+      "oklch": "oklch(0.6299 0.23 30.02)",
+      "provisional": true
+    },
     "shadow-ink": {
       "hex": "#020203",
       "oklch": "oklch(0.086 0.0056 285.17)",
@@ -906,6 +911,11 @@ export const tokens = {
     "ship-hyperspeed": {
       "hex": "#e63281",
       "oklch": "oklch(0.6204 0.2206 359.93)",
+      "provisional": true
+    },
+    "ship-thuis": {
+      "hex": "#ed3726",
+      "oklch": "oklch(0.6192 0.2197 29.9)",
       "provisional": true
     },
     "shadow-ink": {
@@ -1407,6 +1417,17 @@ export const tokens = {
         "oklch": "oklch(0.6204 0.2206 359.93)"
       },
       "angle": 1
+    },
+    "thuis": {
+      "light": {
+        "hex": "#f53321",
+        "oklch": "oklch(0.6299 0.23 30.02)"
+      },
+      "dark": {
+        "hex": "#ed3726",
+        "oklch": "oklch(0.6192 0.2197 29.9)"
+      },
+      "angle": 2
     }
   },
   "status": {
@@ -1691,7 +1712,8 @@ export const tokens = {
       "line-soliton",
       "line-artifacts",
       "line-telemetry",
-      "line-hyperspeed"
+      "line-hyperspeed",
+      "line-thuis"
     ]
   }
 } as const

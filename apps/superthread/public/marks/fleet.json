@@ -158,6 +158,24 @@
       "kind": "glyph",
       "rail": false,
       "spotName": "warp pink"
+    },
+    {
+      "id": "thuis",
+      "name": "thuis",
+      "desc": "home and server",
+      "target": "soliton",
+      "url": "https://home.mauricekleine.com",
+      "angle": 2,
+      "spot": {
+        "light": "#f53321",
+        "dark": "#ed3726"
+      },
+      "mark": {
+        "light": "thuis.svg",
+        "dark": "thuis-dark.svg"
+      },
+      "kind": "glyph",
+      "spotName": "hearth red"
     }
   ]
 }

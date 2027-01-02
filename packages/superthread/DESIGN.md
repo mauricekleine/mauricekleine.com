@@ -104,6 +104,7 @@ colors:
   ship-telemetry: "#14b8a6" # provisional
   ship-soliton: "#6272e9" # provisional
   ship-hyperspeed: "#ed2e83" # provisional
+  ship-thuis: "#f53321" # provisional
   shadow-ink: "#020203" # provisional
   # dark: --<role> under .dark
   dark-background: "#16181d"
@@ -201,6 +202,7 @@ colors:
   dark-ship-telemetry: "#2dd4bf" # provisional
   dark-ship-soliton: "#6a7be5" # provisional
   dark-ship-hyperspeed: "#e63281" # provisional
+  dark-ship-thuis: "#ed3726" # provisional
   dark-shadow-ink: "#000000" # provisional
 typography:
   meta:
@@ -408,6 +410,7 @@ Each ship has one bright spot. It prints in the ship's mark (so its rail cell an
 | telemetry     | tachyon teal | `#14b8a6` | `#2dd4bf` | 153               |
 | soliton       | canal indigo | `#6272e9` | `#6a7be5` | 117               |
 | hyperspeed    | warp pink    | `#ed2e83` | `#e63281` | 1                 |
+| thuis         | hearth red   | `#f53321` | `#ed3726` | 2                 |
 
 Every spot stays at least 10 from plum (oklab delta E x 100), and its dithered region clears 3:1 on its mark's tile. A ship the master world doesn't name, such as telemetry or hyperspeed, takes its spot and angle from `marks/fleet.json`; its role and line screen are generated like the others. An angle the world has no screen for mirrors its screen at 180 minus that angle, or takes the nearest one.
 
