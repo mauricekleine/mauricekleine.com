@@ -374,6 +374,7 @@ describe("the layers rendered", () => {
       ["constellation", "https://constellation.mauricekleine.com", null],
       ["artifacts", "https://artifacts.mauricekleine.com", null],
       ["telemetry", "https://telemetry.mauricekleine.com", null],
+      ["thuis", "https://home.mauricekleine.com", null],
     ]);
     expect([...dom.querySelectorAll("[aria-current]")].map(nameOf)).toEqual(["trisys"]);
     // soliton keeps its mark and takes no cell; the last cell is the mode control

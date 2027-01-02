@@ -22,6 +22,7 @@ const originalDrawings: Partial<Record<MarkId, string>> = {
   soliton: "One solitary wave; the water under its crest takes the spot",
   telemetry: "Five readings on a chart; the body of each bar takes the spot",
   hyperspeed: "A chevron at speed; the after-image it leaves behind takes the spot",
+  thuis: "A house silhouette; its screened front door takes the spot",
 };
 
 // New ships live in the marks manifest until their glyph is drawn; the master stays immutable.
@@ -49,6 +50,7 @@ export const lineScreen: Record<ShipId, string> = {
   telemetry: "texture-line-telemetry",
   soliton: "texture-line-soliton",
   hyperspeed: "texture-line-hyperspeed",
+  thuis: "texture-line-thuis",
 };
 
 // the browser chrome a 16 px mark sits on as a favicon: the tab strip and the tab itself, light then dark. These are

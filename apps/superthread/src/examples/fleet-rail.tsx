@@ -21,6 +21,8 @@ const withoutTrisys = {
   trisys: null,
   constellation: marks,
   artifacts: marks,
+  telemetry: marks,
+  thuis: marks,
   soliton: marks,
 };
 const hrefs = { ...withoutTrisys, trisys: marks };

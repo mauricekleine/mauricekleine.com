@@ -1429,6 +1429,21 @@
           "oklch(0.95 0.0268 0.19)"
         ]
       },
+      "ship-thuis": {
+        "role": "spot",
+        "displayName": "thuis spot, hearth red",
+        "canonical": "oklch(0.6299 0.23 30.02)",
+        "tonalRamp": [
+          "oklch(0.15 0.0608 30.02)",
+          "oklch(0.2643 0.1071 30.02)",
+          "oklch(0.3786 0.1534 30.02)",
+          "oklch(0.4929 0.1997 30.02)",
+          "oklch(0.6071 0.23 30.02)",
+          "oklch(0.7214 0.1894 30.02)",
+          "oklch(0.8357 0.0984 30.02)",
+          "oklch(0.95 0.0268 30.02)"
+        ]
+      },
       "shadow-ink": {
         "role": "neutral",
         "displayName": "shadow ink",
@@ -2867,6 +2882,21 @@
           "oklch(0.7214 0.1897 359.93)",
           "oklch(0.8357 0.0986 359.93)",
           "oklch(0.95 0.0269 359.93)"
+        ]
+      },
+      "dark-ship-thuis": {
+        "role": "spot",
+        "displayName": "thuis spot, hearth red (dark)",
+        "canonical": "oklch(0.6192 0.2197 29.9)",
+        "tonalRamp": [
+          "oklch(0.15 0.0608 29.9)",
+          "oklch(0.2643 0.1072 29.9)",
+          "oklch(0.3786 0.1535 29.9)",
+          "oklch(0.4929 0.1998 29.9)",
+          "oklch(0.6071 0.2197 29.9)",
+          "oklch(0.7214 0.1897 29.9)",
+          "oklch(0.8357 0.0986 29.9)",
+          "oklch(0.95 0.0269 29.9)"
         ]
       },
       "dark-shadow-ink": {
