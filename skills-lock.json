@@ -17,6 +17,11 @@
       "computedHash": "",
       "source": "./skills/superthread-design",
       "sourceType": "local"
+    },
+    "superthread-visuals": {
+      "computedHash": "",
+      "source": "./skills/superthread-visuals",
+      "sourceType": "local"
     }
   },
   "version": 2
